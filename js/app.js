@@ -1,96 +1,159 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const imagen = n => `img/${n}.webp`;
+const icono = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+const suave = () => quieto.matches ? "auto" : "smooth";
 
-/* ---------- Semana ---------- */
+/* ---------- Semana y Rutinas ---------- */
 
-function detalleDia(d) {
-  const r = RUTINAS[d.rutina];
-  let h = `<h2>${r.nombre}</h2><dl><div><dt>Objetivo</dt><dd>${r.objetivo}</dd></div>`;
-  if (r.duracion) h += `<div><dt>Duración</dt><dd>${r.duracion}</dd></div>`;
-  if (r.indicaciones) h += `<div><dt>Indicaciones</dt><dd>${r.indicaciones}</dd></div>`;
+$("#semana-lista").innerHTML = SEMANA.map(d => {
+  const r = RUTINAS[d.rutina], img = d.imagen || r.imagen;
+  return `<li><a class="dia toque t-${r.tipo}" href="#semana/${d.rutina}">
+    <img class="p-${img}" src="img/${img}.webp" alt="" width="1000" height="1000" decoding="async">
+    <span class="sello">${icono(r.tipo)}</span>
+    <span class="dia-texto"><span class="dia-nombre">${d.dia}</span>
+      <span class="dia-actividad">${r.nombre}</span>
+      <span class="dia-resumen">${r.corto}</span></span></a></li>`;
+}).join("");
+
+const fila = id => { const r = RUTINAS[id]; return `<li><a class="fila toque t-${r.tipo}" href="#rutinas/${id}">
+  <span class="sello">${icono(r.tipo)}</span><span class="fila-texto"><b>${r.nombre}</b><span>${r.corto}</span></span>${icono("ver")}</a></li>`; };
+$("#rutinas-lista").innerHTML =
+  `<ul class="filas" role="list">${["fuerza-a", "fuerza-b", "fuerza-c", "natacion", "bicicleta", "descanso"].map(fila).join("")}</ul>
+   <h2>Complementos</h2><ul class="filas" role="list">${["movilidad", "progresion"].map(fila).join("")}</ul>`;
+
+/* ---------- Ficha ---------- */
+
+function fichaHTML(id) {
+  const r = RUTINAS[id];
+  const pasos = p => `<ol class="pasos" role="list">${p.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join("")}</ol>`;
+  let h = `<header class="ficha-cabecera t-${r.tipo}"><img class="p-${r.imagen}" src="img/${r.imagen}.webp" alt="" width="1000" height="1000">
+    <h2 id="ficha-titulo" tabindex="-1" autofocus>${r.nombre}</h2></header><div class="ficha-cuerpo">
+    <p class="objetivo">${r.objetivo}</p>`;
+  if (r.duracion) h += `<p class="duracion"><span>Duración</span> ${r.duracion}</p>`;
   if (r.ejercicios) {
-    h += `<div><dt>Ejercicios</dt><dd>${r.ejercicios.length
-      ? `<ul class="lista-ej" role="list">${r.ejercicios.map(e => `<li>${e.nombre}</li>`).join("")}</ul>`
-      : "Pendientes de definir."}</dd></div>`;
+    h += `<section class="calentar"><h3>Calentamiento</h3><p><b>${CALENTAMIENTO.resumen}</b></p>${CALENTAMIENTO.pasos.map(p => `<p>${p}</p>`).join("")}</section>
+      <h3>Ejercicios</h3><ol class="ejercicios" role="list">${r.ejercicios.map((x, i) => {
+        const e = EJERCICIOS[x.id];
+        return `<li class="ejercicio"><button type="button" class="toque" aria-expanded="false" aria-controls="ej-${i}">
+          <span class="num">${i + 1}</span><span class="ej-texto"><b>${e.nombre}</b><span>${x.series} series de ${x.repeticiones}</span></span>${icono("ver")}</button>
+          <div class="pliegue" id="ej-${i}" inert><div><div class="ej-cuerpo">${FIGURAS[e.figura] || ""}<div>
+            <p>${e.descripcion}</p>${e.precaucion ? `<p class="ojo">${e.precaucion}</p>` : ""}
+            <p class="descanso"><span>Descanso entre series</span> ${x.descanso}</p></div></div></div></div></li>`;
+      }).join("")}</ol>`;
   }
-  h += "</dl>";
-  if (r.ejercicios && r.ejercicios.length) h += `<a class="boton" href="#rutinas/${d.rutina}">Ver la rutina completa</a>`;
-  return h;
+  if (r.pasos) h += pasos(r.pasos);
+  const pre = r.precauciones || (r.ejercicios && PRECAUCIONES_FUERZA);
+  if (pre) h += `<section class="precauciones"><h3>Ten en cuenta</h3><ul role="list">${pre.map(p => `<li>${p}</li>`).join("")}</ul></section>`;
+  if (r.enlace) h += `<a class="boton" href="#${actual}/${r.enlace[0]}">${r.enlace[1]}</a>`;
+  return h + "</div>";
 }
 
-$("#semana-lista").innerHTML = SEMANA.map((d, i) => `
-  <li>
-    <button class="dia" id="dia-${i}" aria-expanded="false" aria-controls="det-${i}">
-      <img src="${imagen(d.imagen)}" alt="" width="900" height="900" decoding="async">
-      <span class="dia-texto">
-        <span class="dia-nombre">${d.dia}</span>
-        <span class="dia-actividad">${RUTINAS[d.rutina].nombre}</span>
-        <span class="dia-resumen">${d.resumen}</span>
-      </span>
-    </button>
-    <div class="detalle" id="det-${i}" role="region" aria-labelledby="dia-${i}" hidden>${detalleDia(d)}</div>
-  </li>`).join("");
-
-$("#semana-lista").addEventListener("click", ev => {
-  const b = ev.target.closest(".dia");
+const ficha = $("#ficha");
+let fichaId = null, cierre;
+function abrirFicha(id) {
+  if (fichaId === id) return;
+  fichaId = id;
+  clearTimeout(cierre);
+  ficha.classList.remove("cerrando");
+  $("#volver span").textContent = "Volver a " + { semana: "Semana", rutinas: "Rutinas", peso: "Peso" }[actual];
+  $("#ficha-cuerpo").innerHTML = fichaHTML(id);
+  $("#ficha-cuerpo").scrollTop = 0;
+  if (!ficha.open) ficha.showModal();
+}
+function cerrarFicha() {
+  if (!fichaId) return;
+  fichaId = null;
+  ficha.classList.add("cerrando");
+  cierre = setTimeout(() => { ficha.close(); ficha.classList.remove("cerrando"); }, quieto.matches ? 0 : 240);
+}
+// Volver usa el historial: el gesto "atrás" del iPhone y el botón hacen lo mismo.
+function volver() {
+  if (!fichaId) return;
+  if (history.state && history.state.ficha) history.go(-history.state.ficha);
+  else { history.replaceState(null, "", "#" + actual); leerRuta(); }
+}
+$("#volver").addEventListener("click", volver);
+ficha.addEventListener("cancel", ev => { ev.preventDefault(); volver(); });
+ficha.addEventListener("click", ev => {
+  if (ev.target === ficha) return volver();
+  const b = ev.target.closest(".ejercicio > button");
   if (!b) return;
   const abrir = b.getAttribute("aria-expanded") !== "true";
-  const antes = b.getBoundingClientRect().top;
-  $$(".dia").forEach(o => {
-    const activo = o === b && abrir;
-    o.setAttribute("aria-expanded", activo);
-    document.getElementById(o.getAttribute("aria-controls")).hidden = !activo;
-  });
-  // La tarjeta pulsada no se mueve aunque se cierre otra situada por encima.
-  window.scrollBy(0, b.getBoundingClientRect().top - antes);
+  b.setAttribute("aria-expanded", abrir);
+  b.nextElementSibling.inert = !abrir;
 });
 
-/* ---------- Rutinas ---------- */
+/* ---------- Navegación entre apartados ---------- */
 
-function ejercicioHTML(e) {
-  const dosis = [["Series", e.series], ["Repeticiones", e.repeticiones]].filter(x => x[1] != null && x[1] !== "");
-  return `<details class="ejercicio"><summary>${e.nombre}</summary><div class="ejercicio-cuerpo">
-    ${FIGURAS[e.figura] || ""}
-    <div><p>${e.descripcion || ""}</p>
-    ${dosis.length ? `<dl class="dosis">${dosis.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>` : ""}</div>
-  </div></details>`;
+const APARTADOS = ["semana", "rutinas", "peso"];
+const pager = $("#pager"), enlaces = $$(".nav a"), paneles = $$(".panel"), mancha = $("#mancha");
+let actual = "semana", reposo, pendiente = false;
+
+function marcar(i) {
+  enlaces.forEach((a, j) => { if (i === j) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
-
-$("#fichas").innerHTML = Object.entries(RUTINAS).map(([id, r]) => `
-  <article class="ficha" id="ficha-${id}" tabindex="-1" aria-labelledby="t-${id}">
-    <img src="${imagen(r.imagen)}" alt="" width="900" height="900" loading="lazy" decoding="async">
-    <div class="ficha-cuerpo">
-      <h2 id="t-${id}">${r.nombre}</h2>
-      <p class="ficha-objetivo">${r.objetivo}</p>
-      ${r.duracion || r.indicaciones ? `<dl>
-        ${r.duracion ? `<div><dt>Duración</dt><dd>${r.duracion}</dd></div>` : ""}
-        ${r.indicaciones ? `<div><dt>Indicaciones</dt><dd>${r.indicaciones}</dd></div>` : ""}</dl>` : ""}
-      ${r.ejercicios ? (r.ejercicios.length ? r.ejercicios.map(ejercicioHTML).join("")
-        : `<p class="pendiente">Los ejercicios de esta rutina están pendientes de definir.</p>`) : ""}
-    </div>
-  </article>`).join("");
-
-/* ---------- Navegación ---------- */
-
-function navegar(inicial) {
-  const [ruta, ficha] = location.hash.slice(1).split("/");
-  const vista = ["semana", "rutinas", "peso"].includes(ruta) ? ruta : "semana";
-  $$(".vista").forEach(v => { v.hidden = v.id !== "vista-" + vista; });
-  $$(".nav a").forEach(a => {
-    if (a.hash === "#" + vista) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  if (vista === "peso") pintarPeso();
-  const destino = ficha && document.getElementById("ficha-" + ficha);
-  if (destino) { destino.scrollIntoView(); destino.focus({ preventScroll: true }); }
-  else {
-    window.scrollTo(0, 0);
-    if (inicial !== true) $(`#vista-${vista} h1`).focus({ preventScroll: true });
-  }
+function dibujar() {
+  pendiente = false;
+  const p = pager.scrollLeft / pager.clientWidth;
+  const entre = Math.abs(p - Math.round(p)) * 2;
+  mancha.style.transform = `translate3d(${p * 100}%,0,0)`;
+  mancha.firstElementChild.style.transform = quieto.matches ? "" : `scale(${1 + entre * .3},${1 - entre * .18})`;
+  marcar(Math.round(p));
+  if (!quieto.matches) paneles.forEach((x, i) => { x.firstElementChild.style.opacity = Math.max(.25, 1 - Math.abs(p - i) * .9); });
 }
-window.addEventListener("hashchange", navegar);
+function asentar() {
+  const p = pager.scrollLeft / pager.clientWidth, i = Math.round(p);
+  if (Math.abs(p - i) > .02) return;
+  paneles.forEach((x, j) => { x.inert = j !== i; });
+  if (actual !== APARTADOS[i] && !fichaId) { actual = APARTADOS[i]; history.replaceState(null, "", "#" + actual); }
+}
+mancha.append(document.createElement("i"));
+pager.addEventListener("scroll", () => {
+  if (!pendiente) { pendiente = true; requestAnimationFrame(dibujar); }
+  clearTimeout(reposo);
+  reposo = setTimeout(asentar, 90);
+}, { passive: true });
+
+function irA(nombre, animado) {
+  const i = APARTADOS.indexOf(nombre), x = i * pager.clientWidth;
+  if (Math.abs(pager.scrollLeft - x) < 2) { asentar(); return; }
+  pager.scrollTo({ left: x, behavior: animado ? suave() : "instant" });
+}
+enlaces.forEach((a, i) => a.addEventListener("click", ev => {
+  ev.preventDefault();
+  if (APARTADOS[i] === actual) paneles[i].scrollTo({ top: 0, behavior: suave() });
+  irA(APARTADOS[i], true);
+}));
+
+function leerRuta() {
+  const [a, id] = location.hash.slice(1).split("/");
+  const destino = APARTADOS.includes(a) ? a : "semana";
+  if (destino !== actual) { actual = destino; irA(destino, false); }
+  if (id && RUTINAS[id]) abrirFicha(id); else cerrarFicha();
+}
+window.addEventListener("popstate", leerRuta);
+document.addEventListener("click", ev => {
+  const a = ev.target.closest('a[href*="/"]');
+  if (!a || ev.metaKey || ev.ctrlKey) return;
+  ev.preventDefault();
+  history.pushState({ ficha: (history.state && history.state.ficha || 0) + 1 }, "", a.getAttribute("href"));
+  leerRuta();
+});
+
+/* ---------- Gota de agua al pulsar ---------- */
+
+document.addEventListener("touchstart", () => {}, { passive: true });   // activa :active en Safari
+document.addEventListener("pointerdown", ev => {
+  const t = ev.target.closest(".toque");
+  if (!t || quieto.matches) return;
+  const r = t.getBoundingClientRect(), g = document.createElement("span");
+  g.className = "gota";
+  g.style.left = ev.clientX - r.left + "px"; g.style.top = ev.clientY - r.top + "px";
+  t.append(g);
+  setTimeout(() => g.remove(), 650);
+});
 
 /* ---------- Mi evolución ---------- */
 
@@ -181,7 +244,7 @@ $("#historial").addEventListener("click", ev => {
     $("#fecha").value = r.fecha;
     $("#guardar").textContent = "Guardar cambios";
     $("#cancelar").hidden = false;
-    $("#form-peso").scrollIntoView({ block: "center" });
+    $("#panel-peso").scrollTo({ top: $("#form-peso").offsetTop - 90, behavior: suave() });
     $("#kg").focus({ preventScroll: true });
   } else {
     const previos = registros;
@@ -248,11 +311,27 @@ function pintarGrafica() {
 
 let anchoPrevio = innerWidth;
 window.addEventListener("resize", () => {
-  if (innerWidth !== anchoPrevio) { anchoPrevio = innerWidth; if (!$("#vista-peso").hidden) pintarGrafica(); }
+  if (innerWidth === anchoPrevio) return;
+  anchoPrevio = innerWidth;
+  irA(actual, false);
+  pintarGrafica();
 });
 
+/* ---------- Inicio ---------- */
+
 reiniciarForm();
-navegar(true);
+pintarPeso();
+(() => {
+  const h = location.hash, a = h.slice(1).split("/")[0];
+  actual = APARTADOS.includes(a) ? a : "semana";
+  irA(actual, false);
+  dibujar(); asentar();
+  if (h.includes("/")) {           // enlace directo a una ficha: al volver se queda en ATLAS
+    history.replaceState(null, "", "#" + actual);
+    history.pushState({ ficha: 1 }, "", h);
+    leerRuta();
+  }
+})();
 
 /* ---------- Sin conexión ---------- */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

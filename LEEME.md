@@ -17,18 +17,22 @@ Abre el enlace en Safari y pulsa **Compartir > Añadir a pantalla de inicio**. �
 
 **Registra el peso siempre desde ese icono.** Safari y el icono guardan los datos por separado, y Safari puede borrar los de una web que lleve unos 7 días de uso sin visitarse. Si eliminas el icono o cambias de móvil sin copia de seguridad, el historial se pierde.
 
-## Cambiar la semana o completar rutinas
+## Actualizar a una versión nueva
 
-Todo el contenido está en `js/datos.js`, con instrucciones al principio. Las series y repeticiones están en `null`: al ponerles un valor aparecen en la ficha. Puedes editarlo desde la propia web de GitHub (icono del lápiz).
+En el repositorio, **Add file > Upload files**, arrastra todo el contenido de esta carpeta y pulsa **Commit changes**. Los archivos con el mismo nombre se sustituyen. Los pesos guardados no se tocan. Cierra ATLAS del todo en el móvil y vuelve a abrirla.
+
+## Cambiar la semana, los ejercicios o las series
+
+Todo el contenido está en `js/datos.js`, con instrucciones al principio. Puedes editarlo desde la propia web de GitHub (icono del lápiz). Es un archivo público: no escribas en él datos médicos.
 
 ## Archivos
 
 | Archivo | Qué contiene |
 |---|---|
-| `index.html` | Estructura de la página |
-| `js/datos.js` | Semana, rutinas y ejercicios |
+| `index.html` | Estructura e iconos |
+| `js/datos.js` | Semana, rutinas, ejercicios, descansos y precauciones |
 | `js/figuras.js` | Ilustraciones de los ejercicios |
-| `js/app.js` | Funcionamiento y registro de peso |
-| `css/estilos.css` | Diseño |
+| `js/app.js` | Navegación, fichas y registro de peso |
+| `css/estilos.css` | Diseño y transiciones |
 | `sw.js`, `manifest.webmanifest`, `iconos/` | Uso sin conexión e icono |
-| `img/`, `fuentes/` | Paisajes originales y tipografía Jost (licencia OFL) |
+| `img/`, `fuentes/` | Acuarelas originales y tipografía Jost (licencia OFL) |
