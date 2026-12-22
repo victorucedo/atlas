@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATLAS</title>
+<meta name="description" content="Planificación semanal de entrenamiento.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0c0a">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no, date=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATLAS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="preload" href="fuentes/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="atlas" viewBox="0 0 316 48">
+    <path d="M4 46 26 3 48 46M70 4h40M90 4v42M134 3v41h32M182 46l22-43 22 43M288 9c-5-4-11-6-17-6-9 0-15 5-15 11 0 15 34 6 34 21 0 6-7 11-17 11-7 0-14-3-19-8" fill="none" stroke="currentColor" stroke-width="4"/>
+  </symbol>
+</svg>
+
+<nav class="nav" aria-label="Apartados">
+  <a href="#semana">Semana</a>
+  <a href="#rutinas">Rutinas</a>
+  <a href="#peso">Peso</a>
+</nav>
+
+<main>
+  <section id="vista-semana" class="vista">
+    <header class="portada">
+      <img src="img/portada.webp" alt="" width="2100" height="900" fetchpriority="high">
+      <div class="portada-texto">
+        <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+        <h1 tabindex="-1">Planificación semanal</h1>
+      </div>
+    </header>
+    <ol class="semana" id="semana-lista" role="list"></ol>
+  </section>
+
+  <section id="vista-rutinas" class="vista" hidden>
+    <header class="cabecera">
+      <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+      <h1 tabindex="-1">Rutinas</h1>
+    </header>
+    <div id="fichas"></div>
+  </section>
+
+  <section id="vista-peso" class="vista" hidden>
+    <header class="cabecera">
+      <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+      <h1 tabindex="-1">Mi evolución</h1>
+    </header>
+    <div class="peso">
+      <div class="peso-ultimo" id="ultimo"></div>
+
+      <form id="form-peso" class="peso-form" novalidate autocomplete="off">
+        <div class="campo">
+          <label for="kg">Peso (kg)</label>
+          <input id="kg" type="text" inputmode="decimal" enterkeyhint="done" maxlength="6" aria-describedby="error-peso">
+        </div>
+        <div class="campo">
+          <label for="fecha">Fecha</label>
+          <input id="fecha" type="date" aria-describedby="error-peso">
+        </div>
+        <button class="boton" type="submit" id="guardar">Guardar peso</button>
+        <button class="boton-texto" type="button" id="cancelar" hidden>Cancelar</button>
+        <p class="error" id="error-peso" role="alert"></p>
+      </form>
+
+      <section class="peso-grafica" aria-labelledby="t-grafica">
+        <h2 id="t-grafica">Gráfica</h2>
+        <div id="grafica"></div>
+      </section>
+
+      <section class="peso-historial" aria-labelledby="t-historial">
+        <h2 id="t-historial">Historial</h2>
+        <ul id="historial" role="list"></ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<noscript><p style="padding:2rem">ATLAS necesita JavaScript para mostrar la semana.</p></noscript>
+<script src="js/datos.js"></script>
+<script src="js/figuras.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
