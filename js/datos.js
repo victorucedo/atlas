@@ -8,9 +8,10 @@
    3) SEMANA: qué rutina toca cada día.
 
    Este archivo es público en GitHub: no escribas aquí datos médicos.
+   Los cambios se ven al volver a abrir ATLAS con conexión.
    ============================================================ */
 
-const EJERCICIOS = {
+export const EJERCICIOS = {
   "flexiones": {
     nombre: "Flexiones", figura: "flexiones",
     descripcion: "Manos algo más abiertas que los hombros y cuerpo en línea recta. Baja el pecho con control y empuja hasta extender los brazos.",
@@ -92,17 +93,17 @@ const EJERCICIOS = {
   }
 };
 
-const CALENTAMIENTO = {
+export const CALENTAMIENTO = {
   resumen: "5 minutos de bicicleta estática",
   pasos: ["Resistencia baja y ritmo suave.", "Después, movilidad cómoda de la zona que vas a entrenar."]
 };
-const PRECAUCIONES_FUERZA = [
+export const PRECAUCIONES_FUERZA = [
   "Termina cada serie sintiendo que podrías hacer 2 o 3 repeticiones más.",
   "Muévete despacio y sin rebotes. Evita flexionar mucho las rodillas.",
   "Si un ejercicio provoca dolor en una articulación, para y pásalo por alto ese día."
 ];
 
-const RUTINAS = {
+export const RUTINAS = {
   "fuerza-a": {
     tipo: "fuerza", nombre: "Fuerza A", corto: "Torso y cuádriceps", imagen: "arce",
     objetivo: "Desarrollo del torso superior y fortalecimiento adaptado del cuádriceps.",
@@ -190,13 +191,14 @@ const RUTINAS = {
       ["Semanas 1–2", "Adaptación. Aprende los movimientos con poco peso."],
       ["Semanas 3–4", "Aumenta las repeticiones dentro del rango si la técnica y la tolerancia son buenas."],
       ["Semanas 5–6", "Aumenta ligeramente la carga cuando corresponda."],
+      ["Si tus mancuernas no dan para más", "Baja más lento, en unos 3 segundos, o haz una pausa de 1 o 2 segundos en el punto de más esfuerzo."],
       ["Después", "Progresión gradual."]
     ],
     precauciones: ["Deja siempre 2 o 3 repeticiones en reserva. No entrenes al fallo.", "Si aparecen molestias, vuelve al paso anterior."]
   }
 };
 
-const SEMANA = [
+export const SEMANA = [
   { dia: "Lunes",     rutina: "fuerza-a" },
   { dia: "Martes",    rutina: "natacion" },
   { dia: "Miércoles", rutina: "fuerza-b" },

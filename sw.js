@@ -1,30 +1,44 @@
-/* Guarda ATLAS en el dispositivo para consultarla sin conexión.
-   Con conexión pide siempre la versión publicada, así que los cambios en
-   datos.js se ven al volver a abrir. Si cambias una imagen, sube el número. */
-const CACHE = "atlas-2";
+/* ATLAS sin conexión.
+   Cada versión se guarda completa y se sustituye de una vez: nunca se mezclan
+   archivos de dos versiones. AL CAMBIAR CUALQUIER ARCHIVO, SUBE ESTE NÚMERO.
+   La excepción es js/datos.js, que se consulta siempre primero en la red. */
+const VERSION = 3;
+const CACHE = "atlas-" + VERSION;
 const ARCHIVOS = [
-  "./", "css/estilos.css?v=2", "js/datos.js?v=2", "js/figuras.js?v=2", "js/app.js?v=2",
-  "manifest.webmanifest", "fuentes/jost.woff2", "iconos/icono-180.png", "iconos/icono-192.png",
-  "img/portada.webp", "img/arce.webp", "img/olas.webp", "img/bambu.webp", "img/sendero.webp",
-  "img/montana.webp", "img/cascada.webp", "img/lago.webp"
+  "./", "manifest.webmanifest", "css/atlas.css", "fuentes/jost.woff2",
+  "js/inicio.js", "js/util.js", "js/datos.js", "js/figuras.js", "js/vistas.js", "js/ficha.js", "js/navegacion.js", "js/peso.js",
+  "iconos/atlas-180.png", "iconos/atlas-192.png",
+  "img/marca.webp", "img/panorama.webp", "img/primer-plano.webp", "img/borde.webp",
+  "img/arce.webp", "img/olas.webp", "img/bambu.webp", "img/sendero.webp", "img/montana.webp", "img/cascada.webp", "img/lago.webp"
 ];
-self.addEventListener("install", e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("atlas-") && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+const ESPERA = 2500;   // con mala cobertura no se hace esperar más
 
-async function redPrimero(req) {
+self.addEventListener("install", e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE);
-  const guardada = await cache.match(req) || (req.mode === "navigate" ? await cache.match("./") : undefined);
-  const red = fetch(req, { cache: "no-cache" }).then(r => { if (r.ok) cache.put(req, r.clone()); return r; });
+  await cache.addAll(ARCHIVOS.map(a => new Request(a, { cache: "reload" })));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  const claves = await caches.keys();
+  await Promise.all(claves.filter(c => c.startsWith("atlas-") && c !== CACHE).map(c => caches.delete(c)));
+  await self.clients.claim();
+})()));
+
+async function redPrimero(peticion) {
+  const cache = await caches.open(CACHE), guardada = await cache.match(peticion);
+  const red = fetch(peticion, { cache: "no-cache" }).then(r => { if (r.ok) cache.put(peticion, r.clone()); return r.ok || !guardada ? r : guardada; });
   if (!guardada) return red;
-  red.catch(() => {});
-  const espera = new Promise(r => setTimeout(r, 2500, guardada));   // cobertura mala: no hacer esperar
-  return Promise.race([red.catch(() => guardada), espera]);
+  return Promise.race([red.catch(() => guardada), new Promise(ok => setTimeout(ok, ESPERA, guardada))]);
 }
+async function guardadaPrimero(peticion) {
+  const cache = await caches.open(CACHE);
+  const guardada = await cache.match(peticion.mode === "navigate" ? "./" : peticion);
+  return guardada || fetch(peticion);
+}
+
 self.addEventListener("fetch", e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (/\.(webp|png|woff2)$/.test(u.pathname)) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-  else e.respondWith(redPrimero(e.request));
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  e.respondWith(url.pathname.endsWith("/js/datos.js") ? redPrimero(e.request) : guardadaPrimero(e.request));
 });

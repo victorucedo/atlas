@@ -1,5 +1,5 @@
 /* Ilustraciones: posición final en tinta, posición inicial en aguada azul. */
-const FIGURAS = (() => {
+export const FIGURAS = (() => {
   const pts = p => p.map(q => q.join(",")).join(" ");
   const l = (...p) => `<polyline points="${pts(p)}"/>`;
   const t = (...p) => `<polyline class="f-torso" points="${pts(p)}"/>`;

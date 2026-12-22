@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATLAS</title>
 <meta name="description" content="Planificación semanal de entrenamiento.">
@@ -15,87 +16,93 @@
 <meta name="apple-mobile-web-app-title" content="ATLAS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="iconos/icono-180.png">
-<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/atlas-180.png">
+<link rel="icon" href="iconos/atlas-192.png">
 <link rel="preload" href="fuentes/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=2">
+<link rel="stylesheet" href="css/atlas.css">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/datos.js">
+<link rel="modulepreload" href="js/figuras.js">
+<link rel="modulepreload" href="js/vistas.js">
+<link rel="modulepreload" href="js/ficha.js">
+<link rel="modulepreload" href="js/navegacion.js">
+<link rel="modulepreload" href="js/peso.js">
+<script type="module" src="js/inicio.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="atlas" viewBox="0 0 316 48"><path d="M4 46 26 3 48 46M70 4h40M90 4v42M134 3v41h32M182 46l22-43 22 43M288 9c-5-4-11-6-17-6-9 0-15 5-15 11 0 15 34 6 34 21 0 6-7 11-17 11-7 0-14-3-19-8" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+<svg class="simbolos" width="0" height="0" aria-hidden="true">
   <symbol id="i-semana" viewBox="0 0 24 24"><circle cx="16" cy="7" r="3"/><path d="M2 17 8.5 8l4 5.5L15 11l7 6M4 20.5h9M16 20.5h4"/></symbol>
   <symbol id="i-rutinas" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h8"/><path d="m3 6 1.3 1.3L6.7 5M3 12l1.3 1.3L6.7 11M3 18l1.3 1.3L6.7 17"/></symbol>
   <symbol id="i-peso" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="M7.5 10.5a6 6 0 0 1 9 0M12 13.5l2-3.5"/></symbol>
   <symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M8 12h8M7 6.5v11M17 6.5v11M4 9v6M20 9v6"/></symbol>
-  <symbol id="i-natacion" viewBox="0 0 24 24"><circle cx="17.5" cy="8" r="2"/><path d="m4 13.5 6.5-4L8 6.5l4.5-1.5 4 7.5M2.5 16.5c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.7 0 3.200-1.300 4.800 0 3.200 1.300 4.700 0M2.500 20.200c1.600-1.300 3.200-1.300 4.800 0s3.200 1.300 4.700 0 3.200-1.300 4.800 0 3.200 1.300 4.700 0"/></symbol>
-  <symbol id="i-bicicleta" viewBox="0 0 24 24"><circle cx="5.500" cy="16" r="3.800"/><circle cx="18.500" cy="16" r="3.800"/><path d="M5.500 16 9 8.500h6.500L18.500 16M9 8.500l3.500 7.500 3.200-6.500M5.500 16h7M7.500 6.500H10M15.500 8.500 14.800 6H17"/></symbol>
-  <symbol id="i-descanso" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/></symbol>
-  <symbol id="i-movilidad" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2"/><path d="M12 8.500V14M4 7.500c3 1.800 5 2 8 2s5-.2 8-2M12 14c-1 2.500-3.500 3-6 3.500h12c-2.500-.5-5-1-6-3.500M5 20.500h14"/></symbol>
-  <symbol id="i-progresion" viewBox="0 0 24 24"><path d="M3 20.500h18M5 16.500l5-5 3.500 3L20 7M15.500 6.500H20V11"/></symbol>
-  <symbol id="i-atras" viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></symbol>
-  <symbol id="i-ver" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+  <symbol id="i-natacion" viewBox="0 0 24 24"><circle cx="17.5" cy="8" r="2"/><path d="m4 13.5 6.5-4L8 6.5l4.5-1.5 4 7.5M2.5 16.5c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.7 0 3.2-1.3 4.8 0 3.2 1.3 4.7 0M2.5 20.2c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.7 0 3.2-1.3 4.8 0 3.2 1.3 4.7 0"/></symbol>
+  <symbol id="i-bicicleta" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.8"/><circle cx="18.5" cy="16" r="3.8"/><path d="M5.5 16 9 8.5h6.5L18.5 16M9 8.5l3.5 7.5 3.2-6.5M5.5 16h7M7.5 6.5H10M15.5 8.5 14.8 6H17"/></symbol>
+  <symbol id="i-descanso" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></symbol>
+  <symbol id="i-movilidad" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 8.5V14M4 7.5c3 1.8 5 2 8 2s5-.2 8-2M12 14c-1 2.5-3.5 3-6 3.5h12c-2.5-.5-5-1-6-3.5M5 20.5h14"/></symbol>
+  <symbol id="i-progresion" viewBox="0 0 24 24"><path d="M3 20.5h18M5 16.5l5-5 3.5 3L20 7M15.5 6.5H20V11"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-ver" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
 </svg>
 
 <div class="app">
   <main class="pager" id="pager">
-    <section class="panel" id="panel-semana" aria-labelledby="h-semana"><div class="contenido">
-      <header class="cabecera grande">
-        <img src="img/portada.webp" alt="" width="1600" height="1050" fetchpriority="high">
-        <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+    <section class="panel" id="panel-semana" aria-labelledby="h-semana">
+      <header class="cabecera">
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760" fetchpriority="high"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
+        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
         <h1 id="h-semana">Planificación semanal</h1>
       </header>
-      <ol class="semana" id="semana-lista" role="list"></ol>
-    </div></section>
+      <div class="cuerpo">
+        <ol class="semana" id="semana-lista" role="list"></ol>
+        <noscript><p class="vacio">ATLAS necesita JavaScript para mostrar la semana.</p></noscript>
+      </div>
+    </section>
 
-    <section class="panel" id="panel-rutinas" aria-labelledby="h-rutinas"><div class="contenido">
+    <section class="panel" id="panel-rutinas" aria-labelledby="h-rutinas">
       <header class="cabecera">
-        <img src="img/montana.webp" alt="" width="1000" height="1000" decoding="async">
-        <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
+        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
         <h1 id="h-rutinas">Rutinas</h1>
       </header>
-      <div id="rutinas-lista"></div>
-    </div></section>
+      <div class="cuerpo" id="rutinas-lista"></div>
+    </section>
 
-    <section class="panel" id="panel-peso" aria-labelledby="h-peso"><div class="contenido">
+    <section class="panel" id="panel-peso" aria-labelledby="h-peso">
       <header class="cabecera">
-        <img src="img/lago.webp" alt="" width="1000" height="1000" decoding="async">
-        <svg class="marca" role="img" aria-label="ATLAS"><use href="#atlas"/></svg>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
+        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
         <h1 id="h-peso">Mi evolución</h1>
       </header>
-      <div class="peso">
+      <div class="cuerpo peso">
         <div class="peso-ultimo" id="ultimo"></div>
         <form id="form-peso" class="peso-form" novalidate autocomplete="off">
           <div class="campo"><label for="kg">Peso (kg)</label>
             <input id="kg" type="text" inputmode="decimal" enterkeyhint="done" maxlength="6" aria-describedby="error-peso"></div>
           <div class="campo"><label for="fecha">Fecha</label>
             <input id="fecha" type="date" aria-describedby="error-peso"></div>
-          <button class="boton lleno" type="submit" id="guardar">Guardar peso</button>
+          <button class="boton" type="submit" id="guardar">Guardar peso</button>
           <button class="boton-texto" type="button" id="cancelar" hidden>Cancelar</button>
           <p class="error" id="error-peso" role="alert"></p>
         </form>
-        <section class="peso-grafica" aria-labelledby="t-grafica"><h2 id="t-grafica">Gráfica</h2><div id="grafica"></div></section>
-        <section class="peso-historial" aria-labelledby="t-historial"><h2 id="t-historial">Historial</h2><ul id="historial" role="list"></ul></section>
+        <section id="seccion-grafica" aria-labelledby="t-grafica"><h2 id="t-grafica">Gráfica</h2><div id="grafica"></div></section>
+        <section id="seccion-historial" aria-labelledby="t-historial"><h2 id="t-historial">Historial</h2><ul id="historial" role="list"></ul></section>
       </div>
-    </div></section>
+    </section>
   </main>
 
   <nav class="nav" aria-label="Apartados">
-    <span class="nav-mancha" id="mancha" aria-hidden="true"></span>
-    <a href="#semana"><svg><use href="#i-semana"/></svg><span>Semana</span></a>
-    <a href="#rutinas"><svg><use href="#i-rutinas"/></svg><span>Rutinas</span></a>
-    <a href="#peso"><svg><use href="#i-peso"/></svg><span>Peso</span></a>
+    <span class="nav-mancha" id="mancha" aria-hidden="true"><i></i></span>
+    <a href="#semana"><svg aria-hidden="true"><use href="#i-semana"/></svg><span>Semana</span></a>
+    <a href="#rutinas"><svg aria-hidden="true"><use href="#i-rutinas"/></svg><span>Rutinas</span></a>
+    <a href="#peso"><svg aria-hidden="true"><use href="#i-peso"/></svg><span>Peso</span></a>
   </nav>
 </div>
 
-<dialog id="ficha" aria-labelledby="ficha-titulo"><div class="hoja">
-  <div class="hoja-barra"><button id="volver" type="button"><svg><use href="#i-atras"/></svg><span>Volver a Semana</span></button></div>
+<dialog id="ficha" aria-labelledby="ficha-titulo"><div class="hoja" id="hoja">
+  <div class="hoja-barra" id="hoja-barra"><button id="volver" type="button"><svg aria-hidden="true"><use href="#i-atras"/></svg><span>Volver a Semana</span></button></div>
   <div class="hoja-scroll" id="ficha-cuerpo"></div>
 </div></dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<noscript><p style="padding:2rem">ATLAS necesita JavaScript para mostrar la semana.</p></noscript>
-<script src="js/datos.js?v=2"></script>
-<script src="js/figuras.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
 </body>
 </html>

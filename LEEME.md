@@ -17,22 +17,30 @@ Abre el enlace en Safari y pulsa **Compartir > Añadir a pantalla de inicio**. �
 
 **Registra el peso siempre desde ese icono.** Safari y el icono guardan los datos por separado, y Safari puede borrar los de una web que lleve unos 7 días de uso sin visitarse. Si eliminas el icono o cambias de móvil sin copia de seguridad, el historial se pierde.
 
-## Actualizar a una versión nueva
+## Actualizar
 
-En el repositorio, **Add file > Upload files**, arrastra todo el contenido de esta carpeta y pulsa **Commit changes**. Los archivos con el mismo nombre se sustituyen. Los pesos guardados no se tocan. Cierra ATLAS del todo en el móvil y vuelve a abrirla.
+En el repositorio, **Add file > Upload files**, arrastra todo el contenido de esta carpeta y pulsa **Commit changes**. GitHub tarda un par de minutos en publicarlo. Al abrir ATLAS con conexión, la versión nueva se descarga entera y la página se recarga sola. Los pesos guardados no se tocan.
 
 ## Cambiar la semana, los ejercicios o las series
 
-Todo el contenido está en `js/datos.js`, con instrucciones al principio. Puedes editarlo desde la propia web de GitHub (icono del lápiz). Es un archivo público: no escribas en él datos médicos.
+Edita `js/datos.js` (icono del lápiz en GitHub). Se ve al volver a abrir ATLAS. Es un archivo público: no escribas en él datos médicos.
+
+**Si cambias cualquier otro archivo, sube en uno el número `VERSION` de `sw.js`.** Sin eso, los dispositivos seguirán usando la copia guardada.
 
 ## Archivos
 
 | Archivo | Qué contiene |
 |---|---|
-| `index.html` | Estructura e iconos |
+| `index.html` | Estructura, iconos y política de seguridad |
 | `js/datos.js` | Semana, rutinas, ejercicios, descansos y precauciones |
-| `js/figuras.js` | Ilustraciones de los ejercicios |
-| `js/app.js` | Navegación, fichas y registro de peso |
-| `css/estilos.css` | Diseño y transiciones |
-| `sw.js`, `manifest.webmanifest`, `iconos/` | Uso sin conexión e icono |
-| `img/`, `fuentes/` | Acuarelas originales y tipografía Jost (licencia OFL) |
+| `js/inicio.js` | Arranque y actualización |
+| `js/vistas.js` | Listas de Semana y Rutinas |
+| `js/ficha.js` | Panel de cada rutina |
+| `js/navegacion.js` | Deslizamiento, dirección e historial |
+| `js/peso.js` | Registro de peso y gráfica |
+| `js/figuras.js`, `js/util.js` | Ilustraciones y utilidades |
+| `css/atlas.css` | Diseño y transiciones |
+| `sw.js` | Uso sin conexión |
+| `img/`, `iconos/`, `fuentes/` | Pinturas originales, icono y tipografía Jost (licencia OFL) |
+
+Para probarlo en tu ordenador: `python3 -m http.server` dentro de la carpeta y abre `http://localhost:8000`.
