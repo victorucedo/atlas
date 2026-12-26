@@ -23,7 +23,9 @@ En el repositorio, **Add file > Upload files**, arrastra todo el contenido de es
 
 ## Cambiar la semana, los ejercicios o las series
 
-Edita `js/datos.js` (icono del lápiz en GitHub). Se ve al volver a abrir ATLAS. Es un archivo público: no escribas en él datos médicos.
+Para un cambio de unos días no hace falta tocar nada: abre el día en ATLAS y pulsa **Ajustar**. Se guarda en el móvil y el lunes vuelve la semana normal.
+
+Para un cambio permanente, edita `js/datos.js` (icono del lápiz en GitHub). Se ve al volver a abrir ATLAS. Es un archivo público: no escribas en él datos médicos.
 
 **Si cambias cualquier otro archivo, sube en uno el número `VERSION` de `sw.js`.** Sin eso, los dispositivos seguirán usando la copia guardada.
 
@@ -35,6 +37,9 @@ Edita `js/datos.js` (icono del lápiz en GitHub). Se ve al volver a abrir ATLAS.
 | `js/datos.js` | Semana, rutinas, ejercicios, descansos y precauciones |
 | `js/inicio.js` | Arranque y actualización |
 | `js/vistas.js` | Listas de Semana y Rutinas |
+| `js/motor.js` | Reglas para recolocar la semana |
+| `js/semana.js` | Semana en curso y cambios guardados |
+| `js/ajuste.js` | Pantalla Ajustar |
 | `js/ficha.js` | Panel de cada rutina |
 | `js/navegacion.js` | Deslizamiento, dirección e historial |
 | `js/peso.js` | Registro de peso y gráfica |

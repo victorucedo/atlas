@@ -3,7 +3,9 @@ import { pintarVistas } from "./vistas.js";
 import { prepararNavegacion, prepararGotas } from "./navegacion.js";
 import { prepararPeso, pesoSinGuardar } from "./peso.js";
 import { fichaAbierta } from "./ficha.js";
+import { prepararSemana } from "./semana.js";
 
+prepararSemana();
 pintarVistas();
 prepararPeso();
 prepararNavegacion();

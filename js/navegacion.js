@@ -2,6 +2,7 @@
    El desplazamiento lateral es nativo (scroll-snap); aquí solo se acompaña. */
 import { $, $$, suave, quieto } from "./util.js";
 import { RUTINAS } from "./datos.js";
+import { semanaActual, SLUGS } from "./semana.js";
 import { abrirFicha, cerrarFicha, fichaAbierta, prepararFicha } from "./ficha.js";
 
 const APARTADOS = { semana: "Semana", rutinas: "Rutinas", peso: "Peso" };
@@ -54,23 +55,32 @@ function irA(clave, animado) {
   else pager.scrollTo({ left: x, behavior: animado ? suave() : "instant" });
 }
 
+/* Direcciones: #semana, #semana/lunes, #semana/lunes/ajustar, #rutinas/fuerza-a */
 function leerRuta() {
-  const [apartado, id] = location.hash.slice(1).split("/");
+  const [apartado, id, sub] = location.hash.slice(1).split("/");
   const destino = Object.hasOwn(APARTADOS, apartado) ? apartado : "semana";
   if (destino !== actual) { actual = destino; irA(destino, false); }
-  if (id && Object.hasOwn(RUTINAS, id)) abrirFicha(id, actual, APARTADOS[actual]);
+  const dia = actual === "semana" ? SLUGS.indexOf(id) : -1, comun = { apartado: actual, titulo: APARTADOS[actual] };
+  if (dia >= 0) abrirFicha({ ...comun, id: semanaActual().plan[dia], dia, ajuste: sub === "ajustar" }, salir);
+  else if (id && Object.hasOwn(RUTINAS, id)) abrirFicha({ ...comun, id }, salir);
   else cerrarFicha();
 }
 
-function volver() {
+/** Cierra el panel y vuelve al apartado, haya las pantallas que haya abiertas. */
+function salir() {
   if (!fichaAbierta()) return;
   const saltos = history.state && history.state.ficha;
   if (saltos) history.go(-saltos);
   else { history.replaceState(null, "", "#" + actual); leerRuta(); }
 }
+/** Desde Ajustar vuelve a la ficha del día; desde una ficha, al apartado. */
+function volver() {
+  if (location.hash.endsWith("/ajustar") && history.state?.ficha > 1) history.back();
+  else salir();
+}
 
 export function prepararNavegacion() {
-  prepararFicha(volver);
+  prepararFicha(volver, salir);
 
   pager.addEventListener("scroll", () => {
     pedirDibujo();
@@ -111,7 +121,8 @@ export function prepararNavegacion() {
   asentar();
   if (inicial.includes("/")) {
     history.replaceState(null, "", "#" + actual);
-    history.pushState({ ficha: 1 }, "", inicial);
+    if (inicial.endsWith("/ajustar")) history.pushState({ ficha: 1 }, "", inicial.slice(0, -8));
+    history.pushState({ ficha: (history.state?.ficha ?? 0) + 1 }, "", inicial);
     leerRuta();
   }
 }
