@@ -2,7 +2,7 @@
    Cada tipo de dato se registra aquí con su validación y su forma de combinarse.
    Para añadir un indicador o registro nuevo basta con registrar otra clave.
 
-   Claves: atlas.peso · atlas.semana · atlas.habitos · atlas.registro · atlas.fuego · atlas.ajustes
+   Claves: atlas.peso · atlas.semana · atlas.habitos · atlas.registro · atlas.fuego · atlas.ajustes · atlas.mundo
    Las dos primeras existen desde la primera versión y conservan su formato. */
 const TIPOS = new Map();
 const MAX_COPIA = 5e6;

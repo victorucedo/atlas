@@ -8,41 +8,40 @@ import { abrirFicha, cerrarFicha, fichaAbierta, prepararFicha } from "./ficha.js
 import { vistaTierra } from "./tierra.js";
 import { vistaHabito } from "./habito.js";
 import { vistaSesion } from "./sesion.js";
-import { vistaEquilibrio } from "./inicio-vivo.js";
+import { vistaEquilibrio, alEntrar } from "./inicio-vivo.js";
 import { mostrarPeso } from "./peso.js";
 import { activarAmbiente } from "./ambiente.js";
 
-const TITULOS = { equilibrio: "Equilibrio", tierra: "Tierra", agua: "Agua", fuego: "Fuego" };
+const TITULOS = { equilibrio: "Equilibrio", tierra: "Cuerpo", agua: "Mente", fuego: "Alma" };
 const PANELES = ["tierra", "agua", "fuego"];
-const PAPEL = { equilibrio: "#f8f8f4", tierra: "#f5f6ee", agua: "#f1f7f9", fuego: "#fcf4ec" };
+const PAPEL = { equilibrio: "#565a86", tierra: "#2f7fa3", agua: "#6d8b9d", fuego: "#a8574d" };
 /* Direcciones de versiones anteriores: siguen abriendo lo mismo. */
 const ANTIGUAS = { semana: "tierra", rutinas: "tierra", peso: "tierra/evolucion" };
 /* Pestañas dentro de un panel: no abren ficha. */
 const PESTANAS = { tierra: ["semana", "evolucion"], fuego: ["hoy", "diario"] };
 
 const app = $("#app"), inicio = $("#inicio"), pager = $("#pager"), mancha = $("#mancha"), enlaces = $$(".nav a"), sello = $("#sello");
-const paneles = $$(".panel").map(el => ({ el, cuerpo: $(".cuerpo", el), marca: $(".marca", el), fondo: $(".fondo", el), frente: $(".frente", el), ambiente: $("canvas", el) }));
+const paneles = $$(".panel").map(el => ({ el, cuerpo: $(".cuerpo", el), marca: $(".marca", el), fondo: $(".fondo", el), ambiente: $("canvas", el) }));
 let actual = "equilibrio", reposo, pendiente = false;
 
 const ancha = matchMedia("(min-width: 900px)");
 const enInicio = () => actual === "equilibrio";
 const posicion = () => pager.scrollLeft / pager.clientWidth;
 
-/* Un único mundo atraviesa los tres paneles: bosque, lago y volcán. */
+/* Un único mundo atraviesa los tres paneles: la montaña, el lago y el volcán. */
 function dibujar() {
   pendiente = false;
   // En pantallas anchas el mundo se ve más entero: ocupa 1,9 anchos en vez de 3.
-  const p = posicion(), ancho = pager.clientWidth, entre = Math.abs(p - Math.round(p)) * 2, tramo = ancha.matches ? .45 : 1;
+  const p = posicion(), ancho = pager.clientWidth, entre = Math.abs(p - Math.round(p)) * 2, tramo = ancha.matches ? .5 : 1;
   mancha.style.transform = `translate3d(${p * 100}%,0,0)`;
   mancha.firstElementChild.style.transform = quieto() ? "" : `scale(${1 + entre * .3},${1 - entre * .18})`;
   mancha.dataset.e = PANELES[Math.round(p)];
   enlaces.forEach((a, i) => { if (!enInicio() && i === Math.round(p)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  paneles.forEach(({ el, cuerpo, marca, fondo, frente }, i) => {
+  paneles.forEach(({ el, cuerpo, marca, fondo }, i) => {
     const lejos = Math.abs(p - i);
     if (lejos >= 1.01) return;
     const y = quieto() ? 0 : Math.max(0, Math.min(el.scrollTop, 340)), x = (p - i) * ancho - p * tramo * ancho;
     fondo.style.transform = `translate3d(${x}px,${y * .4}px,0)`;
-    frente.style.transform = `translate3d(${x - (quieto() ? 0 : p * ancho * .06)}px,${y * .12}px,0)`;
     marca.style.transform = `translate3d(${(p - i) * ancho}px,0,0)`;
     cuerpo.style.opacity = quieto() ? "" : Math.max(0, 1 - lejos * 1.15);
   });
@@ -62,6 +61,7 @@ function asentarEn(clave) {
   $('meta[name="theme-color"]').content = PAPEL[clave];
   activarAmbiente(clave);
   dibujar();
+  if (casa) alEntrar();
 }
 function alDetenerse() {
   if (enInicio()) return;
@@ -150,7 +150,7 @@ export function prepararNavegacion() {
       if (Math.abs(y - antes) > 8) { sello.classList.toggle("corto", y > antes && y > 60); antes = y; }
     }, { passive: true });
   });
-  inicio.addEventListener("scroll", () => { if (!quieto()) $("#vivo").style.transform = `translate3d(0,${Math.max(0, Math.min(inicio.scrollTop, 500)) * .35}px,0)`; }, { passive: true });
+  inicio.addEventListener("scroll", () => { if (!quieto()) $("#vivo").style.setProperty("--desliz", Math.max(0, Math.min(inicio.scrollTop, 500)) * .22 + "px"); }, { passive: true });
 
   document.addEventListener("click", ev => {
     const a = ev.target.closest('a[href^="#"]');
@@ -188,7 +188,7 @@ export function prepararNavegacion() {
   leerRuta();
 }
 
-/** Gota de agua en el punto donde se pulsa. */
+/** Onda en el punto donde se pulsa. */
 export function prepararGotas() {
   document.addEventListener("touchstart", () => {}, { passive: true });   // activa :active en Safari
   document.addEventListener("pointerdown", ev => {

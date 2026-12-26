@@ -1,4 +1,4 @@
-/* AGUA: los hábitos como gotas a lo largo de un río que se llena. */
+/* MENTE (Agua): los hábitos como gotas a lo largo de un río que se llena. */
 import { $, $$, esc, icono, avisar, repintar, NO_GUARDADO } from "./util.js";
 import { hoyClave, sumar } from "./fechas.js";
 import { habitosDe, cuantas, tocar, anotar, enSieteDias, cuidado, inicio, alCambiarRegistro } from "./habitos.js";
@@ -58,7 +58,7 @@ function pintar() {
   repintar($("#agua-lista"), GRUPOS.map(([m, nombre, lema, img], g) => {
     const suyos = hs.filter(h => h.momento === m), hechos = suyos.filter(h => hechaDel(h, d)).length;
     if (!suyos.length) return "";
-    return `<section class="tramo" aria-labelledby="t-${m}"><header><img src="img/${img}.webp" alt="" width="800" height="800" loading="lazy" decoding="async" class="p-${img}">
+    return `<section class="tramo" aria-labelledby="t-${m}"><header><img src="arte/${img}.webp" alt="" width="900" height="760" loading="lazy" decoding="async" class="p-${img}">
       <h2 id="t-${m}">${nombre}</h2><p>${hechos === suyos.length ? "Completo" : lema}</p></header>
       <div class="curso">${rio(suyos, g, d)}<ul role="list">${suyos.map((h, i) => gota(h, i, g, d)).join("")}</ul></div></section>`;
   }).join("") || `<p class="vacio">El cauce está vacío. Añade tu primer hábito.</p>`);

@@ -50,7 +50,7 @@ export function contenidoAjuste(d) {
     opciones.push(["falta", d < h ? "No la hice" : d === h ? "Hoy no puedo hacerla" : "Ese día no voy a poder", "Recoloca lo que queda de semana"]);
   }
   if (intercambiables(plan, d, h, perdidos(), hechos()).length) opciones.push(["cambio", "Cambiarla por otro día", "Intercambia dos días a tu gusto"]);
-  const vacio = perdido ? "Este día ya está ajustado. Para empezar de nuevo, usa «Volver a la original» en Tierra."
+  const vacio = perdido ? "Este día ya está ajustado. Para empezar de nuevo, usa «Volver a la original» en Cuerpo."
     : hecho ? "Ya has hecho esta sesión, así que no hay nada que ajustar."
     : "Este día ya ha pasado y no hay nada que ajustar.";
   return `<div class="ficha-cuerpo ajuste t-${r.tipo}">

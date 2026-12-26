@@ -5,10 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATLAS</title>
-<meta name="description" content="El equilibrio como camino: cuerpo, cuidado y mente.">
+<meta name="description" content="Un mundo vivo que crece con el cuidado del cuerpo, la mente y el alma.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f8f8f4">
+<meta name="theme-color" content="#565a86">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no, date=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,6 +40,9 @@
 <link rel="modulepreload" href="js/diario.js">
 <link rel="modulepreload" href="js/sesion.js">
 <link rel="modulepreload" href="js/ambiente.js">
+<link rel="modulepreload" href="js/escena.js">
+<link rel="modulepreload" href="js/mundo.js">
+<link rel="modulepreload" href="js/recoleccion.js">
 <link rel="modulepreload" href="js/inicio-vivo.js">
 <link rel="modulepreload" href="js/navegacion.js">
 <script type="module" src="js/inicio.js"></script>
@@ -72,7 +75,8 @@
   <main>
   <section class="inicio" id="inicio" aria-labelledby="h-equilibrio">
     <div class="marco">
-      <div class="vivo" id="vivo" aria-hidden="true"><img src="img/vivo-fondo.webp" alt="" width="1120" height="960" fetchpriority="high"><img data-capa="halo" src="img/vivo-halo.webp" alt="" width="1120" height="960"><img data-capa="sol" src="img/vivo-sol.webp" alt="" width="1120" height="960"><img data-capa="agua1" src="img/vivo-agua1.webp" alt="" width="1120" height="960"><img data-capa="agua2" src="img/vivo-agua2.webp" alt="" width="1120" height="960"><img class="tronco" src="img/arbol-tronco.webp" alt="" width="1120" height="960"><img data-capa="copa1" class="copa" src="img/arbol-copa1.webp" alt="" width="1120" height="960"><img data-capa="copa2" class="copa" src="img/arbol-copa2.webp" alt="" width="1120" height="960"><img data-capa="copa3" class="copa" src="img/arbol-copa3.webp" alt="" width="1120" height="960"><canvas data-ambiente="equilibrio"></canvas><div class="bruma" data-capa="bruma"></div></div>
+      <div class="vivo" id="vivo" aria-hidden="true"><div class="escena"><canvas id="mundo-fondo"></canvas><canvas id="antes-fondo" class="antes"></canvas><canvas id="mundo-arbol" class="mecido"></canvas><canvas id="antes-arbol" class="antes mecido"></canvas><canvas id="mundo-frente"></canvas><canvas id="antes-frente" class="antes"></canvas><i class="rayos"></i></div><canvas data-ambiente="equilibrio"></canvas></div>
+      <p class="sueno" id="sueno" role="status" hidden>Así puede llegar a ser</p>
       <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
       <a class="zona z-fuego" href="#fuego" tabindex="-1" aria-hidden="true"></a><a class="zona z-tierra" href="#tierra" tabindex="-1" aria-hidden="true"></a><a class="zona z-agua" href="#agua" tabindex="-1" aria-hidden="true"></a>
     </div>
@@ -81,7 +85,7 @@
       <p class="frase" id="frase"></p>
       <ul class="elementos" id="elementos" role="list"></ul>
       <a class="porque-enlace" href="#equilibrio/porque">Por qué está así</a>
-      <div class="bienvenida" id="bienvenida" hidden><p><b>Este árbol eres tú.</b> Tierra le da copa, Agua lo rodea y Fuego lo ilumina. Crece con lo que haces cada día y nunca se pierde del todo.</p><button type="button" id="entendido">Entendido</button></div>
+      <div class="bienvenida" id="bienvenida" hidden><p><b>Este valle eres tú.</b> El Cuerpo da fuerza al árbol, la Mente trae el agua y el Alma enciende la luz. Cada cosa que completes le llevará un poco de energía.</p><button type="button" id="entendido">Entendido</button></div>
       <h2>Para hoy</h2>
       <ul class="hoy-lista" id="hoy-lista" role="list"></ul><p class="sub" id="hoy-mas"></p>
       <h2>Últimos días</h2>
@@ -93,12 +97,12 @@
   <div class="pager" id="pager">
     <section class="panel" id="panel-tierra" data-e="tierra" aria-labelledby="h-tierra">
       <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="tierra"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="arte/panorama.webp" alt="" width="3300" height="900"><canvas data-ambiente="tierra"></canvas><i class="apagado"></i></div>
         <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
-        <div class="titulo"><h1 id="h-tierra" tabindex="-1">Tierra</h1><p>El cuerpo y la estructura</p></div>
+        <div class="titulo"><h1 id="h-tierra" tabindex="-1">Cuerpo</h1><p>Fuerza, movimiento y evolución</p></div>
       </header>
       <div class="cuerpo">
-        <div class="pestanas" role="tablist" aria-label="Partes de Tierra"><button type="button" role="tab" data-pestana="semana" aria-controls="tierra-semana" id="tab-tierra-semana" aria-selected="true" tabindex="0">Semana</button><button type="button" role="tab" data-pestana="evolucion" aria-controls="tierra-evolucion" id="tab-tierra-evolucion" aria-selected="false" tabindex="-1">Evolución</button></div>
+        <div class="pestanas" role="tablist" aria-label="Partes de Cuerpo"><button type="button" role="tab" data-pestana="semana" aria-controls="tierra-semana" id="tab-tierra-semana" aria-selected="true" tabindex="0">Semana</button><button type="button" role="tab" data-pestana="evolucion" aria-controls="tierra-evolucion" id="tab-tierra-evolucion" aria-selected="false" tabindex="-1">Evolución</button></div>
         <div id="tierra-semana" role="tabpanel" aria-labelledby="tab-tierra-semana">
           <div class="ajustada" id="ajustada" hidden><p>Semana ajustada</p><button type="button" id="restaurar">Volver a la original</button></div>
           <ol class="semana" id="semana-lista" role="list"></ol>
@@ -123,9 +127,9 @@
     </section>
     <section class="panel" id="panel-agua" data-e="agua" aria-labelledby="h-agua">
       <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="agua"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="arte/panorama.webp" alt="" width="3300" height="900"><canvas data-ambiente="agua"></canvas><i class="apagado"></i></div>
         <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
-        <div class="titulo"><h1 id="h-agua" tabindex="-1">Agua</h1><p>El cuidado y la purificación</p></div>
+        <div class="titulo"><h1 id="h-agua" tabindex="-1">Mente</h1><p>Hábitos, cuidado y disciplina</p></div>
       </header>
       <div class="cuerpo">
         <div class="cambia-dia" id="dia-agua" role="radiogroup" aria-label="Día que estás anotando"><button type="button" role="radio" data-ayer="no" aria-checked="true">Hoy</button><button type="button" role="radio" data-ayer="si" aria-checked="false" tabindex="-1">Ayer</button></div>
@@ -136,12 +140,12 @@
     </section>
     <section class="panel" id="panel-fuego" data-e="fuego" aria-labelledby="h-fuego">
       <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="fuego"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="arte/panorama.webp" alt="" width="3300" height="900"><canvas data-ambiente="fuego"></canvas><i class="apagado"></i></div>
         <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
-        <div class="titulo"><h1 id="h-fuego" tabindex="-1">Fuego</h1><p>La mente y el espíritu</p></div>
+        <div class="titulo"><h1 id="h-fuego" tabindex="-1">Alma</h1><p>Calma, reflexión y vida interior</p></div>
       </header>
       <div class="cuerpo">
-        <div class="pestanas" role="tablist" aria-label="Partes de Fuego"><button type="button" role="tab" data-pestana="hoy" aria-controls="fuego-hoy" id="tab-fuego-hoy" aria-selected="true" tabindex="0">Hoy</button><button type="button" role="tab" data-pestana="diario" aria-controls="fuego-diario" id="tab-fuego-diario" aria-selected="false" tabindex="-1">Diario</button></div>
+        <div class="pestanas" role="tablist" aria-label="Partes de Alma"><button type="button" role="tab" data-pestana="hoy" aria-controls="fuego-hoy" id="tab-fuego-hoy" aria-selected="true" tabindex="0">Hoy</button><button type="button" role="tab" data-pestana="diario" aria-controls="fuego-diario" id="tab-fuego-diario" aria-selected="false" tabindex="-1">Diario</button></div>
         <div id="fuego-hoy" role="tabpanel" aria-labelledby="tab-fuego-hoy">
           <section class="bloque" aria-labelledby="t-animo"><h2 id="t-animo">¿Cómo está tu cielo?</h2><div class="animo" id="animo"></div><p class="nota-animo" id="animo-nota" role="status"></p></section>
           <section class="bloque" aria-labelledby="t-brasas"><h2 id="t-brasas">Tus brasas</h2><p class="sub">Toca una brasa cuando la hayas cuidado.</p><ul class="brasas" id="fuego-lista" role="list"></ul><a class="boton secundario anadir" href="#fuego/habito/nuevo">Añadir práctica</a></section>
@@ -161,9 +165,9 @@
   <nav aria-label="Inicio"><a class="sello" id="sello" href="#equilibrio" hidden><svg class="ico" aria-hidden="true"><use href="#i-equilibrio"/></svg><span>Equilibrio</span></a></nav>
   <nav class="nav" aria-label="Elementos">
     <span class="nav-mancha" id="mancha" aria-hidden="true"><i></i></span>
-    <a href="#tierra" class="e-tierra"><svg aria-hidden="true"><use href="#i-tierra"/></svg><span>Tierra</span></a>
-    <a href="#agua" class="e-agua"><svg aria-hidden="true"><use href="#i-agua"/></svg><span>Agua</span></a>
-    <a href="#fuego" class="e-fuego"><svg aria-hidden="true"><use href="#i-fuego"/></svg><span>Fuego</span></a>
+    <a href="#tierra" class="e-tierra"><svg aria-hidden="true"><use href="#i-tierra"/></svg><span>Cuerpo</span></a>
+    <a href="#agua" class="e-agua"><svg aria-hidden="true"><use href="#i-agua"/></svg><span>Mente</span></a>
+    <a href="#fuego" class="e-fuego"><svg aria-hidden="true"><use href="#i-fuego"/></svg><span>Alma</span></a>
   </nav>
 </div>
 

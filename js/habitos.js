@@ -4,7 +4,7 @@ import { HABITOS_BASE, RUTINAS } from "./datos.js";
 import { BASE } from "./motor.js";
 import { registrarTipo, leer, escribir, proteger } from "./almacen.js";
 import { esFecha, hoyClave, sumar, lunesDe } from "./fechas.js";
-import { calcular, parte, ELEMENTOS, PESO_SESION } from "./equilibrio.js";
+import { calcular, detalle, parte, ELEMENTOS, PESO_SESION } from "./equilibrio.js";
 
 const K_HABITOS = "atlas.habitos", K_REGISTRO = "atlas.registro";
 export const MOMENTOS = ["manana", "dia", "noche", "semana"];
@@ -77,7 +77,13 @@ registrarTipo(K_REGISTRO, {
 const oyentes = new Set();
 let habitos, registro;
 export const alCambiarRegistro = f => oyentes.add(f);
-const avisarCambio = () => oyentes.forEach(f => f());
+const avisarCambio = () => { memoria.clear(); oyentes.forEach(f => f()); };
+const cosecha = new Set();
+/** f(elemento) cada vez que se completa algo. La recolección no se guarda aparte: su registro es
+    la propia anotación del día, así que deshacer y repetir nunca cuenta dos veces. */
+export const alCompletar = f => cosecha.add(f);
+const completar = e => cosecha.forEach(f => f(e));
+const memoria = new Map();
 
 function cargar() {
   const hoy = hoyClave();
@@ -126,7 +132,13 @@ export function cuidado(elemento, dia) {
   return total ? hs.reduce((n, h) => n + h.peso * parte(h, registro.dias, dia), 0) / total : 0;
 }
 export const practicas = (elemento, dia) => habitosDe(elemento, dia).filter(h => cuantas(h.id, dia) > 0).length;
-export const equilibrio = (hoy = hoyClave()) => calcular({ habitos: habitos.lista, dias: registro.dias, semanas: registro.semanas, inicio: registro.inicio, hoy, base: BASE, tipoDe });
+const contexto = hoy => ({ habitos: habitos.lista, dias: registro.dias, semanas: registro.semanas, inicio: registro.inicio, hoy, base: BASE, tipoDe });
+/** Se recalcula solo cuando cambia algún dato o el día. */
+export function equilibrio(hoy = hoyClave()) {
+  if (!memoria.has(hoy)) memoria.set(hoy, calcular(contexto(hoy)));
+  return memoria.get(hoy);
+}
+export const detalleDe = (elemento, hoy = hoyClave()) => detalle(elemento, contexto(hoy));
 
 /* ---------- Cambios ---------- */
 
@@ -134,20 +146,38 @@ function cambiarDia(dia, cambio) {
   const d = limpiarDia(cambio({ ...registro.dias[dia], h: { ...registro.dias[dia]?.h } })), dias = { ...registro.dias };
   if (d) dias[dia] = d; else delete dias[dia];
   proteger();
-  return guardarRegistro({ ...registro, inicio: dia < registro.inicio ? registro.inicio : registro.inicio, dias });
+  return guardarRegistro({ ...registro, dias });
 }
-export const anotar = (id, n, dia = hoyClave()) => cambiarDia(dia, d => { if (n > 0) d.h[id] = Math.min(n, 50); else delete d.h[id]; return d; });
+export function anotar(id, n, dia = hoyClave()) {
+  const antes = cuantas(id, dia), h = habitos.lista.find(x => x.id === id);
+  if (!cambiarDia(dia, d => { if (n > 0) d.h[id] = Math.min(n, 50); else delete d.h[id]; return d; })) return false;
+  if (h && n > antes) completar(h.elemento);
+  return true;
+}
+const DOBLE = 380;
+let ultimoToque = { clave: "", t: 0 };
+/** Un doble toque sin querer marcaría y desmarcaría: el segundo se ignora. */
+const repetido = clave => { const t = performance.now(), si = ultimoToque.clave === clave && t - ultimoToque.t < DOBLE; if (!si) ultimoToque = { clave, t }; return si; };
 /** Un toque: suma hasta la meta; si ya estaba completo, lo desmarca. */
 export function tocar(id, dia = hoyClave()) {
   const h = habitos.lista.find(x => x.id === id), n = cuantas(id, dia);
-  return h ? anotar(id, n >= h.meta ? 0 : n + 1, dia) : false;
+  if (!h) return false;
+  if (h.meta === 1 || n >= h.meta) { if (repetido(id + dia)) return true; }
+  else ultimoToque = { clave: id + dia, t: performance.now() };
+  return anotar(id, n >= h.meta ? 0 : n + 1, dia);
 }
 export const anotarAnimo = (a, dia = hoyClave()) => cambiarDia(dia, d => { if (d.a === a) delete d.a; else d.a = a; return d; });
-export const anotarSesion = (rutina, dia = hoyClave()) => cambiarDia(dia, d => { if (rutina) d.s = rutina; else delete d.s; return d; });
+export function anotarSesion(rutina, dia = hoyClave()) {
+  const antes = sesionHecha(dia);
+  if (!cambiarDia(dia, d => { if (rutina) d.s = rutina; else delete d.s; return d; })) return false;
+  if (rutina && !antes) completar("tierra");
+  return true;
+}
 
 /** Deja constancia de cómo quedó una semana, para que el equilibrio la recuerde. */
 export function archivarSemana(lunes, plan, perdidas) {
-  const limite = sumar(lunes, -35), semanas = Object.fromEntries(Object.entries(registro.semanas).filter(([l]) => l >= limite && l !== lunes));
+  // Se conservan todas: el mundo se reconstruye recorriendo la historia completa.
+  const limite = sumar(lunes, -3700), semanas = Object.fromEntries(Object.entries(registro.semanas).filter(([l]) => l >= limite && l !== lunes));
   if (plan.some((r, i) => r !== BASE[i]) || Object.keys(perdidas).length) semanas[lunes] = { plan: [...plan], perdidas: { ...perdidas } };
   if (JSON.stringify(semanas) === JSON.stringify(registro.semanas)) return true;
   return guardarRegistro({ ...registro, semanas });

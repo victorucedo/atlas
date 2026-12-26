@@ -2,18 +2,22 @@
    Cada versión se guarda completa y se sustituye de una vez: nunca se mezclan
    archivos de dos versiones. AL CAMBIAR CUALQUIER ARCHIVO, SUBE ESTE NÚMERO.
    La excepción es js/datos.js, que se consulta siempre primero en la red. */
-const VERSION = 5;
+const VERSION = 6;
 const CACHE = "atlas-" + VERSION;
 const ARCHIVOS = [
-  "./", "manifest.webmanifest", "css/atlas.css", "fuentes/jost.woff2", "iconos/atlas-180.png", "iconos/atlas-192.png",
-  "js/util.js", "js/fechas.js", "js/datos.js", "js/almacen.js", "js/motor.js", "js/equilibrio.js",
-  "js/habitos.js", "js/semana.js", "js/ajustes.js", "js/ficha.js", "js/figuras.js", "js/ajuste.js",
-  "js/tierra.js", "js/peso.js", "js/agua.js", "js/fuego.js", "js/habito.js", "js/diario.js",
-  "js/sesion.js", "js/ambiente.js", "js/inicio-vivo.js", "js/navegacion.js", "js/inicio.js",
-  "img/marca.webp", "img/borde.webp", "img/mundo.webp", "img/mundo-frente.webp", "img/vivo-fondo.webp", "img/vivo-halo.webp",
-  "img/vivo-sol.webp", "img/vivo-agua1.webp", "img/vivo-agua2.webp", "img/arbol-tronco.webp", "img/arbol-copa1.webp", "img/arbol-copa2.webp",
-  "img/arbol-copa3.webp", "img/arce.webp", "img/olas.webp", "img/bambu.webp", "img/sendero.webp", "img/montana.webp",
-  "img/cascada.webp", "img/lago.webp", "img/luna.webp", "img/lluvia.webp", "img/amanecer.webp", "img/visto.svg"
+  "./", "manifest.webmanifest", "css/atlas.css", "fuentes/jost.woff2", "iconos/atlas-180.png",
+  "iconos/atlas-192.png", "js/agua.js", "js/ajuste.js", "js/ajustes.js", "js/almacen.js",
+  "js/ambiente.js", "js/datos.js", "js/diario.js", "js/equilibrio.js", "js/escena.js",
+  "js/fechas.js", "js/ficha.js", "js/figuras.js", "js/fuego.js", "js/habito.js",
+  "js/habitos.js", "js/inicio-vivo.js", "js/inicio.js", "js/motor.js", "js/mundo.js",
+  "js/navegacion.js", "js/peso.js", "js/recoleccion.js", "js/semana.js", "js/sesion.js",
+  "js/tierra.js", "js/util.js", "img/marca.webp", "img/visto.svg", "arte/agua-charcas.webp",
+  "arte/agua-gris.webp", "arte/agua-luz.webp", "arte/amanecer.webp", "arte/arbol-0.webp", "arte/arbol-1.webp",
+  "arte/arbol-2.webp", "arte/arbol-3.webp", "arte/arbol-4.webp", "arte/arce.webp", "arte/bambu.webp",
+  "arte/brotes.webp", "arte/cascada.webp", "arte/filo-lado.webp", "arte/filo-pie.webp", "arte/lago.webp",
+  "arte/lluvia.webp", "arte/luna.webp", "arte/montana.webp", "arte/olas.webp", "arte/panorama.webp",
+  "arte/papel.webp", "arte/sendero.webp", "arte/valle-medio-gris.webp", "arte/valle-medio-luz.webp", "arte/valle-pleno-gris.webp",
+  "arte/valle-pleno-luz.webp", "arte/valle-seco-gris.webp", "arte/valle-seco-luz.webp"
 ];
 const ESPERA = 2500;   // con mala cobertura no se hace esperar más
 

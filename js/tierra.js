@@ -1,5 +1,5 @@
-/* TIERRA: la semana de entrenamiento, sus fichas y los extras. */
-import { $, $$, icono, avisar, repintar, NO_GUARDADO } from "./util.js";
+/* CUERPO (Tierra): la semana de entrenamiento, sus fichas y los extras. */
+import { $, $$, esc, icono, avisar, repintar, NO_GUARDADO } from "./util.js";
 import { SEMANA, RUTINAS, EJERCICIOS, CALENTAMIENTO, FINAL, PRECAUCIONES_FUERZA } from "./datos.js";
 import { FIGURAS } from "./figuras.js";
 import { BASE, DESCANSO, esFuerza } from "./motor.js";
@@ -24,7 +24,7 @@ function dia(d) {
   const sello = (d === hoy() ? ` <span class="hoy">Hoy</span>` : "") + (id !== BASE[d] && !perdida ? ` <span class="cambio">Cambio</span>` : "");
   const marcable = d <= hoy() && id !== DESCANSO;
   return `<a class="dia toque t-${r.tipo}${hecha ? " esta-hecha" : ""}" href="#tierra/${SLUGS[d]}" data-foco="d${d}">
-    <span class="lamina"><img class="p-${img}" src="img/${img}.webp" alt="" width="1000" height="1000" decoding="async"></span>
+    <span class="lamina"><img class="p-${img}" src="arte/${img}.webp" alt="" width="900" height="760" decoding="async"></span>
     ${icono(r.tipo)}
     <span class="dia-texto"><span class="dia-nombre">${NOMBRES[d]}${sello}</span>
       <span class="dia-actividad">${r.nombre}</span>
@@ -48,7 +48,11 @@ function pintarSemana() {
   $("#restaurar").hidden = !sePuedeRestaurar();
 }
 
+let ultima = 0;
 function alternarSesion(d) {
+  // Un doble toque sin querer la marcaría y desmarcaría.
+  if (performance.now() - ultima < 380) return;
+  ultima = performance.now();
   const hecha = d in hechasSemana(), id = rutinaDe(d);
   if (!anotarSesion(hecha ? null : id, fechaDe(d))) avisar(NO_GUARDADO);
 }
@@ -57,7 +61,7 @@ function pintarExtras() {
   const hs = habitosDe("tierra");
   $("#extras-tierra").hidden = !hs.length;
   repintar($("#extras-lista"), hs.map(h => `<li><button type="button" class="extra toque" data-habito="${h.id}" data-foco="${h.id}" aria-pressed="${cuantas(h.id) >= h.meta}">
-    <span class="piedra">${icono("hoja")}</span><span><b>${h.nombre}</b><span>${enSieteDias(h)} en los últimos 7 días</span></span></button>
+    <span class="piedra">${icono("hoja")}</span><span><b>${esc(h.nombre)}</b><span>${enSieteDias(h)} en los últimos 7 días</span></span></button>
     ${h.id === "movilidad" ? `<a class="ver" href="#tierra/movilidad">Cómo se hace</a>` : ""}</li>`).join(""));
 }
 
@@ -80,7 +84,7 @@ const botonHecha = d => { const h = d in hechasSemana(); return `<button type="b
 
 /** `d` es el día de la semana, o null para Movilidad y Progresión. */
 function contenido(id, d) {
-  const r = RUTINAS[id], perdida = d === null ? "" : notaPerdida(d), partes = [`<header class="ficha-cabecera"><img class="p-${r.imagen}" src="img/${r.imagen}.webp" alt="" width="1000" height="1000">
+  const r = RUTINAS[id], perdida = d === null ? "" : notaPerdida(d), partes = [`<header class="ficha-cabecera"><img class="p-${r.imagen}" src="arte/${r.imagen}.webp" alt="" width="900" height="760">
     <h2 id="ficha-titulo" tabindex="-1" autofocus>${r.nombre}</h2></header>
     <div class="ficha-cuerpo t-${r.tipo}"><p class="objetivo">${r.objetivo}</p>`];
   if (perdida) partes.push(`<p class="nota">${perdida}.</p>`);

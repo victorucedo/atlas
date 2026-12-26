@@ -6,7 +6,9 @@ import { prepararPeso, pesoSinGuardar } from "./peso.js";
 import { prepararAgua } from "./agua.js";
 import { prepararFuego } from "./fuego.js";
 import { prepararDiario, diarioSinGuardar } from "./diario.js";
-import { prepararEquilibrio } from "./inicio-vivo.js";
+import { prepararEquilibrio, recibir } from "./inicio-vivo.js";
+import { prepararRecoleccion, recolectar } from "./recoleccion.js";
+import { alCompletar } from "./habitos.js";
 import { prepararNavegacion, prepararGotas } from "./navegacion.js";
 import { fichaAbierta } from "./ficha.js";
 
@@ -17,12 +19,14 @@ prepararPeso();
 prepararAgua();
 prepararFuego();
 prepararDiario();
+prepararRecoleccion(recibir);
+alCompletar(recolectar);
 prepararEquilibrio();
 prepararNavegacion();
 prepararGotas();
 
 /* Sin conexión y versiones nuevas. Cuando hay una versión publicada más reciente,
-   se descarga entera y la página se recarga sola, sin interrumpir si hay algo a medias. */
+   se descarga entera y la página se recarga sola, sin interrumpir si se está escribiendo algo. */
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker, habiaVersion = !!sw.controller;
   let recargada = false;

@@ -1,6 +1,6 @@
-# ATLAS. El equilibrio como camino
+# ATLAS. Un mundo vivo
 
-Espacio personal con tres elementos: **Tierra** (entrenamiento y peso), **Agua** (hábitos de cuidado) y **Fuego** (mente y diario). Los tres dan vida a un árbol que cambia con la constancia. HTML, CSS y JavaScript sin dependencias, sin servidor y sin conexión.
+Espacio personal con tres apartados: **Cuerpo** (Tierra: entrenamiento y peso), **Mente** (Agua: hábitos y cuidado) y **Alma** (Fuego: meditación, diario y reflexión). Lo que haces en ellos transforma un valle y su árbol. HTML, CSS y JavaScript sin dependencias, sin servidor y sin conexión.
 
 ## Publicar en GitHub Pages (gratis)
 
@@ -36,28 +36,45 @@ Se guardan solo en el dispositivo. En **Equilibrio > Tus datos** puedes guardar 
 | `atlas.registro` | Lo hecho cada día, ánimo y semanas ajustadas |
 | `atlas.fuego` | Diario, intenciones y borrador |
 | `atlas.ajustes` | Objetivo de peso y bienvenida |
+| `atlas.mundo` | Cómo se vio el valle la última vez, solo para animar el cambio |
 
-## El equilibrio
+## Cómo evoluciona el mundo
 
-- **Presencia** de cada elemento: lo hecho entre lo previsto en los últimos 14 días, según la importancia de cada actividad.
+No se guarda ningún total: el estado se reconstruye recorriendo el registro día a día (`js/equilibrio.js`, con los valores al principio del archivo).
+
+- Cada elemento empieza en **35** y va de 0 a 100.
+- Una jornada completa recorre el **8 %** de lo que falta hasta 100. Una olvidada pierde el **5 %** de lo que hay.
+- Lo de «n veces por semana» solo resta si en siete días faltan veces. El descanso y lo pendiente de hoy no restan.
+- Saltar una sesión con Ajustar resta la mitad. Lo opcional suma un poco y nunca resta.
+- **Arraigo**: cada semana constante reduce el desgaste, hasta la mitad. No se pierde.
+- **Huellas**: cada semana constante en dos o más elementos planta algo en la isla. No se pierde.
 - **Equilibrio**: mitad la media de los tres, mitad el más bajo.
-- El descanso y lo pendiente de hoy no restan. Lo opcional suma hasta 10 puntos. Saltar una sesión con Ajustar cuenta la mitad que olvidarla.
-- Los días anteriores a empezar valen 35. Es una representación simbólica, no una medida de salud.
 
-Los valores están al principio de `js/equilibrio.js`.
+Es una representación simbólica, no una medida de salud.
+
+| Elemento | Qué transforma |
+|---|---|
+| Cuerpo | Tronco, raíces, ramas, terreno y hierba |
+| Mente | Agua, juncos, nenúfares y flores |
+| Alma | Luz, calidez, rayos y luciérnagas |
+| Los tres | Copa y floración del árbol |
 
 ## Archivos
 
 | Archivo | Qué contiene |
 |---|---|
 | `js/datos.js` | Rutinas, semana y hábitos iniciales |
-| `js/almacen.js` | Lectura, escritura, validación y copia de seguridad |
-| `js/habitos.js`, `js/equilibrio.js` | Registro diario y fórmula |
-| `js/motor.js`, `js/semana.js`, `js/ajuste.js` | Reorganización de la semana |
+| `js/equilibrio.js`, `js/habitos.js` | Evolución y registro diario |
+| `js/mundo.js`, `js/escena.js` | Composición del valle y posiciones de lo que crece |
+| `js/recoleccion.js` | Energía que sube al completar algo |
 | `js/inicio-vivo.js` | Pantalla Equilibrio |
-| `js/tierra.js`, `js/peso.js` | Tierra |
-| `js/agua.js` | Agua |
-| `js/fuego.js`, `js/diario.js`, `js/sesion.js` | Fuego |
-| `js/habito.js`, `js/ficha.js` | Edición de hábitos y panel |
-| `js/navegacion.js`, `js/ambiente.js` | Navegación y partículas |
+| `js/tierra.js`, `js/peso.js` | Cuerpo |
+| `js/agua.js` | Mente |
+| `js/fuego.js`, `js/diario.js`, `js/sesion.js` | Alma |
+| `js/motor.js`, `js/semana.js`, `js/ajuste.js` | Reorganización de la semana |
+| `js/almacen.js` | Lectura, escritura, validación y copia de seguridad |
+| `js/navegacion.js`, `js/ambiente.js`, `js/ficha.js`, `js/habito.js` | Navegación, partículas y paneles |
+| `arte/` | Pinturas. Las de `valle-`, `agua-` y `arbol-` comparten geometría: se cambian juntas |
 | `css/atlas.css`, `sw.js` | Diseño y uso sin conexión |
+
+Los archivos antiguos que queden en `img/` (todos menos `marca.webp` y `visto.svg`) ya no se usan y se pueden borrar.

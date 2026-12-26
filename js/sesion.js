@@ -3,6 +3,7 @@
 import { $, $$, icono, quieto, avisar } from "./util.js";
 import { habitoGuiado, anotar, cuantas } from "./habitos.js";
 import { hoyClave } from "./fechas.js";
+import { desdeElemento } from "./recoleccion.js";
 
 const TIPOS = {
   respirar: { nombre: "Respirar", minutos: [2, 5, 8], texto: "Inhala por la nariz cuatro segundos y suelta el aire en seis. Si te incomoda, vuelve a tu ritmo.", fases: [["Inhala", 4], ["Exhala", 6]] },
@@ -27,7 +28,7 @@ export function vistaSesion(cual) {
   const s = TIPOS[cual];
   return {
     clave: cual, tema: "fuego sesion",
-    html: `<div class="sesion"><img class="sesion-fondo" src="img/amanecer.webp" alt="" width="900" height="1300">
+    html: `<div class="sesion"><img class="sesion-fondo" src="arte/amanecer.webp" alt="" width="900" height="1400">
       <h2 id="ficha-titulo" tabindex="-1" autofocus>${s.nombre}</h2>
       <div class="aliento" aria-hidden="true"><i></i><i></i></div>
       <p class="fase" id="fase" aria-live="${cual === "respirar" ? "off" : "polite"}"></p><p class="resto" id="resto"></p>
@@ -59,10 +60,11 @@ export function vistaSesion(cual) {
         parar();
         campana(audio);
         const h = habitoGuiado(cual), dia = hoyClave();
+        desdeElemento(sol);
         if (h && cuantas(h.id, dia) < h.meta) anotar(h.id, cuantas(h.id, dia) + 1, dia);
         caja.classList.replace("en-curso", "acabada");
         fase.textContent = "Hecho";
-        resto.textContent = h ? "Queda anotado en Fuego." : "";
+        resto.textContent = h ? "Queda anotado en Alma." : "";
         boton.textContent = "Volver";
         boton.focus({ preventScroll: true });
       }

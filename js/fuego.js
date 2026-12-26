@@ -1,4 +1,4 @@
-/* FUEGO: ánimo, prácticas como brasas y las últimas noches como constelación. */
+/* ALMA (Fuego): ánimo, prácticas como brasas y las últimas noches como constelación. */
 import { $, $$, esc, icono, avisar, repintar, NO_GUARDADO } from "./util.js";
 import { hoyClave, sumar } from "./fechas.js";
 import { habitosDe, cuantas, tocar, enSieteDias, animo, anotarAnimo, practicas, alCambiarRegistro } from "./habitos.js";

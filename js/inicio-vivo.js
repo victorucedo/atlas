@@ -3,26 +3,49 @@ import { $, $$, esc, icono, entre, avisar, repintar, NO_GUARDADO } from "./util.
 import { RUTINAS } from "./datos.js";
 import { DESCANSO } from "./motor.js";
 import { ELEMENTOS, palabra, frase } from "./equilibrio.js";
-import { equilibrio, habitosDe, cuantas, tocar, enSieteDias, hechasSemana, anotarSesion, sesionHecha, cuidado, practicas, inicio, alCambiarRegistro } from "./habitos.js";
+import { equilibrio, habitosDe, cuantas, tocar, enSieteDias, hechasSemana, anotarSesion, sesionHecha, cuidado, practicas, inicio, detalleDe, alCambiarRegistro } from "./habitos.js";
 import { semanaActual, alCambiar, hoy, SLUGS } from "./semana.js";
 import { hoyClave, sumar, fechaLarga, esFecha } from "./fechas.js";
 import { ajustes, cambiarAjustes } from "./ajustes.js";
-import { crearCopia, leerCopia, combinarCopia } from "./almacen.js";
+import { crearCopia, leerCopia, combinarCopia, registrarTipo, leer, escribir } from "./almacen.js";
 import { intensidad } from "./ambiente.js";
+import { llevarMundo, prepararMundo } from "./mundo.js";
 
-const NOMBRE = { tierra: "Tierra", agua: "Agua", fuego: "Fuego" };
+const NOMBRE = { tierra: "Cuerpo", agua: "Mente", fuego: "Alma" };
 const MAX_HOY = 6;
 const puntos = v => Math.round(v * 100);
 
-/* ---------- El árbol ---------- */
+/* ---------- El mundo ---------- */
 
-function pintarArbol(eq) {
-  const t = eq.tierra.valor, a = eq.agua.valor, f = eq.fuego.valor, poner = (n, x) => { $(`[data-capa=${n}]`).style.opacity = entre(x, 0, 1).toFixed(3); };
-  poner("halo", f * 1.1); poner("sol", .14 + .86 * f);
-  poner("agua1", .16 + a * 1.5); poner("agua2", (a - .4) * 1.9);
-  poner("copa1", .12 + t * 2.6); poner("copa2", (t - .28) * 2.8); poner("copa3", (t - .6) * 2.8);
-  poner("bruma", (.72 - eq.general) * .75);
-  intensidad({ hojas: t, agua: a, brasas: f });
+const CLAVE = "atlas.mundo", MEDIDAS = ["t", "a", "f", "g", "r", "huellas"];
+/* Solo se guarda lo último que se vio, para que al volver crezca desde ahí. El estado real sale del registro. */
+registrarTipo(CLAVE, {
+  validar: d => d !== null && typeof d === "object" && MEDIDAS.every(k => Number.isFinite(d[k]) && d[k] >= 0 && d[k] <= (k === "huellas" ? 1e4 : 1)) ? Object.fromEntries(MEDIDAS.map(k => [k, d[k]])) : null,
+  combinar: aqui => aqui
+});
+const enCasa = () => $("#app").classList.contains("en-inicio");
+const estadoMundo = eq => ({ t: eq.tierra.valor, a: eq.agua.valor, f: eq.fuego.valor, g: eq.general, r: eq.tierra.arraigo, huellas: eq.huellas });
+let mostrando = false;
+function pintarMundo(eq) {
+  intensidad({ hojas: eq.tierra.valor, agua: eq.agua.valor, brasas: eq.fuego.valor, plenitud: eq.general });
+  // Cada panel se apaga un poco cuando su elemento está descuidado.
+  for (const e of ELEMENTOS) $(`#panel-${e} .apagado`).style.opacity = entre((.42 - eq[e].valor) * 1.5, 0, .5).toFixed(3);
+  if (!enCasa() || mostrando) return;   // se pondrá al día al volver
+  const s = estadoMundo(eq);
+  llevarMundo(s);
+  if (listo) escribir(CLAVE, s);
+}
+/** Al volver a Equilibrio, el mundo crece desde como se dejó. */
+export function alEntrar() { if (listo) pintarMundo(equilibrio()); }
+let listo = false;
+
+/** Enseña unos segundos hasta dónde puede llegar y vuelve al presente. */
+function mostrarPlenitud() {
+  mostrando = true;
+  $("#inicio").scrollTo({ top: 0, behavior: "instant" });
+  $("#sueno").hidden = false;
+  llevarMundo({ t: 1, a: 1, f: 1, g: 1, r: 1, huellas: 14 }, true, 3600);
+  setTimeout(() => { mostrando = false; $("#sueno").hidden = true; pintarMundo(equilibrio()); }, 8200);
 }
 
 /* ---------- Hoy ---------- */
@@ -50,25 +73,26 @@ function progresos() {
   const dia = hoyClave(), siete = Array.from({ length: 7 }, (_, i) => sumar(dia, -i)).filter(d => d >= inicio()), n = Object.keys(hechasSemana()).length;
   const previstas = Math.max(n, semanaActual().plan.filter(r => r !== DESCANSO).length), de = siete.length === 1 ? "hoy" : `en los últimos ${siete.length} días`;
   const agua = siete.filter(d => cuidado("agua", d) >= .6).length, fuego = siete.filter(d => practicas("fuego", d) > 0).length;
-  return [["tierra", `${n} de ${previstas} sesiones esta semana`], ["agua", `${agua} ${agua === 1 ? "día" : "días"} con buen caudal ${de}`], ["fuego", `${fuego} ${fuego === 1 ? "día" : "días"} con alguna práctica ${de}`]];
+  const h = equilibrio().huellas;
+  return [["tierra", `${n} de ${previstas} sesiones esta semana`], ["agua", `${agua} ${agua === 1 ? "día" : "días"} con buen caudal ${de}`], ["fuego", `${fuego} ${fuego === 1 ? "día" : "días"} con alguna práctica ${de}`], ["equilibrio", h ? `${h} ${h === 1 ? "semana constante ha" : "semanas constantes han"} florecido en la isla` : "Cada semana constante hará florecer algo en la isla"]];
 }
 
 function pintar() {
   const eq = equilibrio(), p = pendientes();
-  pintarArbol(eq);
+  pintarMundo(eq);
   $("#h-equilibrio").textContent = saludo();
   $("#frase").textContent = frase(eq);
   $("#bienvenida").hidden = ajustes().bienvenida === true;
   repintar($("#elementos"), ELEMENTOS.map(e => `<li><a class="elemento e-${e}" href="#${e}" data-foco="${e}"><span>${NOMBRE[e]}</span><svg class="trazo" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M2 6C20 2 40 8 60 5S90 4 98 5"/><svg class="tope" width="${Math.max(6, puntos(eq[e].valor))}" height="10"><path class="lleno" d="M2 6C20 2 40 8 60 5S90 4 98 5"/></svg></svg><b>${palabra(e, eq[e].valor)}</b></a></li>`).join(""));
   repintar($("#hoy-lista"), p.xs.map(filaHoy).join("") || `<li class="vacio">Todo cuidado por ahora. Disfruta del día.</li>`);
-  $("#hoy-mas").textContent = [p.descanso ? "Hoy Tierra descansa." : "", p.mas > 0 ? `${p.mas === 1 ? "Queda" : "Quedan"} ${p.mas} más en Agua y Fuego.` : ""].filter(Boolean).join(" ");
+  $("#hoy-mas").textContent = [p.descanso ? "Hoy el cuerpo descansa." : "", p.mas > 0 ? `${p.mas === 1 ? "Queda" : "Quedan"} ${p.mas} más en Mente y Alma.` : ""].filter(Boolean).join(" ");
   $("#progresos").innerHTML = progresos().map(([e, t]) => `<li class="e-${e}">${icono(e)}<span>${t}</span></li>`).join("");
 }
 
-/** El árbol responde un instante al completar algo. */
-function latido(e) {
-  const v = $("#vivo");
-  v.classList.remove("late-tierra", "late-agua", "late-fuego"); void v.offsetWidth; v.classList.add("late-" + e);
+/** La energía llega: el árbol o el botón de Equilibrio se iluminan un instante. */
+export function recibir(e, enArbol) {
+  const v = enArbol || enCasa() ? $("#vivo") : $("#sello"), c = "late-" + e;
+  v.classList.remove("late-tierra", "late-agua", "late-fuego"); void v.offsetWidth; v.classList.add(c);
 }
 
 /* ---------- Por qué está así ---------- */
@@ -77,22 +101,28 @@ const PESOS = { 1: "", 2: "cuenta doble", 3: "cuenta triple" };
 function vistaPorque() {
   const eq = equilibrio(), antes = inicio() < hoyClave() ? equilibrio(sumar(hoyClave(), -1)) : null, redondo = n => Number(n.toFixed(1)).toLocaleString("es-ES");
   const cambio = (x, y) => { const c = puntos(x) - puntos(y); return c === 0 ? "igual que ayer" : `${c > 0 ? "sube" : "baja"} ${Math.abs(c)} desde ayer`; };
-  const bloque = e => { const x = eq[e]; return `<section class="porque e-${e}"><h3>${icono(e)}${NOMBRE[e]}<span>${puntos(x.valor)}</span></h3>
-      <p>${palabra(e, x.valor)}${antes ? `, ${cambio(x.valor, antes[e].valor)}` : ""}.</p>
-      <ul role="list">${x.detalle.map(d => `<li><span>${esc(d.nombre)}${!d.opcional && PESOS[d.peso] && e !== "tierra" ? `<small>${PESOS[d.peso]}</small>` : ""}${d.opcional ? "<small>opcional</small>" : ""}${d.saltadas ? `<small>${d.saltadas} ${d.saltadas === 1 ? "saltada" : "saltadas"} con Ajustar</small>` : ""}</span><b>${d.opcional ? (d.hecho ? `+${d.hecho}` : "–") : d.previsto ? `${redondo(d.hecho)} de ${redondo(d.previsto)}` : "–"}</b></li>`).join("") || "<li>Aún no hay actividades.</li>"}</ul></section>`; };
+  const DA = { tierra: "Da fuerza al tronco, las raíces y la hierba.", agua: "Trae el agua, los juncos y las flores.", fuego: "Enciende la luz y la calidez del valle." };
+  const bloque = e => { const x = eq[e], filas = detalleDe(e); return `<section class="porque e-${e}"><h3>${icono(e)}${NOMBRE[e]}<span>${puntos(x.valor)}</span></h3>
+      <p>${palabra(e, x.valor)}${antes ? `, ${cambio(x.valor, antes[e].valor)}` : ""}. ${DA[e]}</p>
+      ${x.semanas ? `<p class="sub">${x.semanas} ${x.semanas === 1 ? "semana constante" : "semanas constantes"}: el descuido le afecta un ${Math.round(x.arraigo * 50)} % menos.</p>` : ""}
+      <ul role="list">${filas.map(d => `<li><span>${esc(d.nombre)}${!d.opcional && PESOS[d.peso] && e !== "tierra" ? `<small>${PESOS[d.peso]}</small>` : ""}${d.opcional ? "<small>opcional</small>" : ""}${d.saltadas ? `<small>${d.saltadas} ${d.saltadas === 1 ? "saltada" : "saltadas"} con Ajustar</small>` : ""}</span><b>${d.opcional ? (d.hecho ? `+${d.hecho}` : "–") : d.previsto ? `${redondo(d.hecho)} de ${redondo(d.previsto)}` : "–"}</b></li>`).join("") || "<li>Aún no hay actividades.</li>"}</ul></section>`; };
   return { clave: "porque", tema: "equilibrio", html: `<div class="ficha-cuerpo ajuste"><h2 id="ficha-titulo" class="ajuste-titulo" tabindex="-1" autofocus>Por qué está así</h2>
-    <p class="objetivo">Tu equilibrio es ${puntos(eq.general)} de 100${antes ? `, ${cambio(eq.general, antes.general)}` : ""}. Refleja lo que has hecho de lo que te propusiste en los últimos 14 días.</p>
+    <p class="objetivo">Tu equilibrio es ${puntos(eq.general)} de 100${antes ? `, ${cambio(eq.general, antes.general)}` : ""}. Todos empezamos en 35, con el valle por despertar.</p>
+    <button type="button" class="boton secundario" id="ver-plenitud">Ver hasta dónde puede crecer</button>
+    <p class="sub sangria">Los recuentos son de los últimos 7 días.</p>
     ${ELEMENTOS.map(bloque).join("")}
-    ${eq.agua.sinVivir ? `<p class="nota">Llevas ${14 - eq.agua.sinVivir} ${14 - eq.agua.sinVivir === 1 ? "día" : "días"}. Los que faltan hasta 14 valen 35 mientras tanto, por eso crece poco a poco.</p>` : ""}
-    <h3>Cómo se calcula</h3><ul class="reglas" role="list">
-      <li>Cada elemento va de 0 a 100: lo hecho entre lo previsto.</li>
-      <li>El equilibrio es mitad la media de los tres y mitad el más bajo. Así ninguno tapa el descuido de otro.</li>
-      <li>Un día olvidado resta unos 7 puntos como mucho, y se recuperan igual.</li>
-      <li>El descanso ni suma ni resta. Lo pendiente de hoy tampoco resta.</li>
-      <li>Saltarte una sesión con Ajustar cuenta la mitad que olvidarla.</li>
-      <li>Lo opcional suma hasta 10 puntos y nunca resta.</li>
+    <h3>Cómo evoluciona</h3><ul class="reglas" role="list">
+      <li>Cada cosa que haces aporta energía a su elemento, según su importancia.</li>
+      <li>Un día completo recorre el 8 % de lo que falta hasta 100. Repetir mucho una sola cosa apenas suma.</li>
+      <li>Un día olvidado pierde el 5 % de lo que tienes, unos 5 puntos como mucho. Una mala semana se nota, pero no lo borra todo.</li>
+      <li>El descanso no resta. Lo pendiente de hoy tampoco.</li>
+      <li>Lo que haces unos días por semana solo resta si al cabo de siete días faltan veces.</li>
+      <li>Saltarte una sesión con Ajustar resta la mitad que olvidarla. Lo opcional suma un poco y nunca resta.</li>
+      <li>Cada semana constante echa raíces: desde entonces, el descuido desgasta menos. Eso no se pierde.</li>
+      <li>El equilibrio es mitad la media de los tres y mitad el más bajo. Así ninguno tapa a otro.</li>
       <li>Ni el peso ni el ánimo influyen.</li></ul>
-    <p class="nota">Es una imagen de tu constancia, no una medida de salud.</p></div>` };
+    <p class="nota">Es una imagen de tu constancia, no una medida de salud.</p></div>`,
+    activar(raiz, salir) { $("#ver-plenitud", raiz).addEventListener("click", () => { salir(); setTimeout(mostrarPlenitud, 260); }); } };
 }
 
 /* ---------- Tus datos ---------- */
@@ -141,18 +171,19 @@ function vistaDatos() {
 export const vistaEquilibrio = ruta => ruta === "porque" ? vistaPorque() : ruta === "datos" ? vistaDatos() : null;
 
 export function prepararEquilibrio() {
+  const ultimo = leer(CLAVE, () => null);   // antes de pintar: es desde donde va a crecer
   pintar();
+  llevarMundo(estadoMundo(equilibrio()));
+  prepararMundo(ultimo).then(ok => { listo = ok; if (ok && enCasa()) escribir(CLAVE, estadoMundo(equilibrio())); });
   alCambiarRegistro(pintar);
   alCambiar(pintar);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pintar(); });
   $("#hoy-lista").addEventListener("click", ev => {
     const b = ev.target.closest(".hoy-marca");
     if (!b) return;
-    const e = ELEMENTOS.find(x => b.parentElement.classList.contains("e-" + x)), { habito: id, sesion } = b.dataset;
-    const antes = id ? cuantas(id) : 0, ok = sesion ? anotarSesion(sesion) : tocar(id);
+    const { habito: id, sesion } = b.dataset, ok = sesion ? anotarSesion(sesion) : tocar(id);
     if (!ok) return avisar(NO_GUARDADO);
-    latido(e);
-    if (sesion) avisar("Sesión hecha. Tierra crece.", () => anotarSesion(null));
+    if (sesion) avisar("Sesión hecha", () => anotarSesion(null));
     if (!$("#inicio").contains(document.activeElement)) ($("#hoy-lista .hoy-marca") ?? $("#h-equilibrio")).focus({ preventScroll: true });
   });
   $("#entendido").addEventListener("click", () => { cambiarAjustes({ bienvenida: true }); pintar(); $("#h-equilibrio").focus({ preventScroll: true }); });
