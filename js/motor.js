@@ -5,17 +5,17 @@
      · Nunca dos sesiones de fuerza en días seguidos, contando el lunes siguiente.
      · Al menos un día de descanso, sin contar el día que has fallado.
      · Natación solo en días de piscina; si se mueve a otro, pasa a bicicleta.
-     · Lo ya pasado no se toca.
+     · Lo ya pasado y lo ya hecho no se tocan.
    Entre las semanas que las cumplen se prefiere conservar la fuerza, mover poco
    y dejar libre el domingo. */
-import { RUTINAS, EJERCICIOS, SEMANA, DIAS_PISCINA } from "./datos.js";
+import { RUTINAS, SEMANA, DIAS_PISCINA } from "./datos.js";
 
 export const DESCANSO = "descanso";
 export const BASE = SEMANA.map(d => d.rutina);
 const DIAS = [0, 1, 2, 3, 4, 5, 6];
 const VALOR = { "fuerza-a": 10, "fuerza-b": 10, "fuerza-c": 9, natacion: 6, bicicleta: 5 };
 const COSTE = { mover: .8, hoy: .5, domingo: 3, desorden: .5, convertir: 1 };
-const MAX_OPCIONES = 3, MARGEN = 3, MAX_EXTRAS = 2;
+const MAX_OPCIONES = 3, MARGEN = 3;
 
 export const esFuerza = id => RUTINAS[id]?.tipo === "fuerza";
 const hayPiscina = d => DIAS_PISCINA.includes(d);
@@ -39,9 +39,9 @@ export function revisar(plan, perdidos = [], desde = 0) {
  * Propuestas cuando no se hace la sesión de `dia`. La primera es la recomendada.
  * Cada una: { plan, movidas: [{ rutina, de, a, por }], fuera: [{ rutina, de }] }
  */
-export function proponer(plan, dia, hoy, perdidos = []) {
+export function proponer(plan, dia, hoy, perdidos = [], hechos = []) {
   const bloqueados = new Set([...perdidos, dia]);
-  const libres = DIAS.filter(d => d >= hoy && !bloqueados.has(d));
+  const libres = DIAS.filter(d => d >= hoy && !bloqueados.has(d) && !hechos.includes(d));
   const sesiones = [...new Set([...libres, dia])].filter(d => plan[d] !== DESCANSO).map(d => ({ de: d, rutina: plan[d] }));
   const partida = plan.map((r, d) => bloqueados.has(d) || libres.includes(d) ? DESCANSO : r);
   const mejores = new Map();
@@ -102,32 +102,13 @@ export function proponer(plan, dia, hoy, perdidos = []) {
 }
 
 /** Días con los que se puede intercambiar: de hoy en adelante y con una actividad distinta. */
-export function intercambiables(plan, dia, hoy, perdidos = []) {
-  if (dia < hoy || perdidos.includes(dia)) return [];
-  return DIAS.filter(d => d >= hoy && d !== dia && !perdidos.includes(d) && plan[d] !== plan[dia]);
+export function intercambiables(plan, dia, hoy, perdidos = [], hechos = []) {
+  const fijo = d => d < hoy || perdidos.includes(d) || hechos.includes(d);
+  if (fijo(dia)) return [];
+  return DIAS.filter(d => d !== dia && !fijo(d) && plan[d] !== plan[dia]);
 }
 export function intercambiar(plan, a, b) {
   const nuevo = [...plan];
   [nuevo[a], nuevo[b]] = [plan[b], plan[a]];
   return nuevo;
-}
-
-/**
- * Qué hacer con los ejercicios que faltaron en la sesión de `dia`.
- * Devuelve [{ id, que: "repite" | "cubierto" | "sumar" | "pasar", dia? }].
- */
-export function repartir(plan, dia, hoy, faltan, extras = {}) {
-  const proximas = DIAS.filter(d => d > dia && d >= hoy && esFuerza(plan[d]));
-  const zonas = id => new Set(RUTINAS[id].ejercicios.map(e => EJERCICIOS[e.id].zona));
-  let hueco = proximas.length ? MAX_EXTRAS - (extras[plan[proximas[0]]]?.length ?? 0) : 0;
-  return faltan.map(id => {
-    const ej = EJERCICIOS[id];
-    const repite = proximas.find(d => RUTINAS[plan[d]].ejercicios.some(e => e.id === id));
-    if (repite !== undefined) return { id, que: "repite", dia: repite };
-    const cubierto = proximas.find(d => zonas(plan[d]).has(ej.zona));
-    if (cubierto !== undefined) return { id, que: "cubierto", dia: cubierto };
-    if (ej.exigente || hueco <= 0) return { id, que: "pasar" };
-    hueco--;
-    return { id, que: "sumar", dia: proximas[0] };
-  });
 }

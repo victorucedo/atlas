@@ -1,41 +1,37 @@
 /* Mi evolución: registro de peso guardado solo en este dispositivo. */
-import { $, avisar, suave } from "./util.js";
+import { $, avisar, suave, NO_GUARDADO } from "./util.js";
+import { registrarTipo, leer, escribir, proteger } from "./almacen.js";
+import { esFecha, hoyClave as hoy, aFecha, fechaLarga, fechaMedia, fechaCorta } from "./fechas.js";
+import { ajustes, cambiarAjustes } from "./ajustes.js";
 
 const CLAVE = "atlas.peso", MIN = 20, MAX = 400;
-const kg = $("#kg"), fecha = $("#fecha"), grafica = $("#grafica");
+const kg = $("#kg"), fecha = $("#fecha"), grafica = $("#grafica"), meta = $("#meta");
 let registros = [];     // [{ fecha: "AAAA-MM-DD", kg: 80.5 }], del más antiguo al más reciente
 let editando = null;    // fecha del registro que se está corrigiendo
 
 /* ---------- Datos ---------- */
 
-const esFecha = f => typeof f === "string" && /^\d{4}-\d\d-\d\d$/.test(f) && !Number.isNaN(Date.parse(f));
-const esValido = r => r && esFecha(r.fecha) && Number.isFinite(r.kg) && r.kg >= MIN && r.kg <= MAX;
+const esKg = n => Number.isFinite(n) && n >= MIN && n <= MAX;
 const ordenar = rs => rs.sort((a, b) => a.fecha < b.fecha ? -1 : 1);
-
+const unicos = rs => ordenar([...new Map(rs.map(r => [r.fecha, r])).values()]);
 // Solo entran en la página fechas y números comprobados, nunca texto libre.
-function leer() {
-  try {
-    const d = JSON.parse(localStorage.getItem(CLAVE));
-    return Array.isArray(d) ? ordenar(d.filter(esValido).map(r => ({ fecha: r.fecha, kg: r.kg }))) : [];
-  } catch { return []; }
-}
-function escribir(nuevos) {
+registrarTipo(CLAVE, {
+  validar: d => Array.isArray(d) ? unicos(d.filter(r => r && esFecha(r.fecha) && esKg(r.kg)).map(r => ({ fecha: r.fecha, kg: r.kg }))) : null,
+  combinar: (aqui, copia) => unicos([...aqui, ...copia])
+});
+function guardarRegistros(nuevos) {
   ordenar(nuevos);
-  try { localStorage.setItem(CLAVE, JSON.stringify(nuevos)); }
-  catch { avisar("No se ha podido guardar. Comprueba que no estás en navegación privada."); return false; }
+  if (!escribir(CLAVE, nuevos)) { avisar(NO_GUARDADO); return false; }
   registros = nuevos;
+  proteger();
   pintar();
   return true;
 }
-
-/* ---------- Formatos ---------- */
-
-const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-const aFecha = f => new Date(f + "T12:00:00");
-const conFormato = o => { const n = new Intl.DateTimeFormat("es-ES", o); return f => n.format(aFecha(f)); };
-const fechaLarga = conFormato({ day: "numeric", month: "long", year: "numeric" });
-const fechaMedia = conFormato({ day: "numeric", month: "short", year: "numeric" });
-const fechaCorta = conFormato({ day: "numeric", month: "short", year: "2-digit" });
+/** Texto → kg, admitiendo coma o punto. null si no es un peso válido. */
+function aKg(texto) {
+  const t = texto.trim().replace(",", "."), n = Math.round(Number(t) * 100) / 100;
+  return /^\d+(\.\d*)?$/.test(t) && esKg(n) ? n : null;
+}
 const numero = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
 /* ---------- Formulario ---------- */
@@ -55,18 +51,17 @@ function reiniciar() {
 }
 function guardar(ev) {
   ev.preventDefault();
-  const texto = kg.value.trim().replace(",", "."), valor = Math.round(Number(texto) * 100) / 100, dia = fecha.value;
-  if (!/^\d+(\.\d*)?$/.test(texto) || valor < MIN || valor > MAX) return error(`Escribe un peso entre ${MIN} y ${MAX} kg, por ejemplo 78,5.`, kg);
+  const valor = aKg(kg.value), dia = fecha.value;
+  if (valor === null) return error(`Escribe un peso entre ${MIN} y ${MAX} kg, por ejemplo 78,5.`, kg);
   if (!esFecha(dia)) return error("Elige una fecha.", fecha);
   if (dia > hoy()) return error("La fecha no puede ser posterior a hoy.", fecha);
 
   const previos = [...registros], corregido = editando !== null;
   const sustituye = editando !== dia && registros.some(r => r.fecha === dia);
-  if (!escribir([...registros.filter(r => r.fecha !== dia && r.fecha !== editando), { fecha: dia, kg: valor }])) return;
-  navigator.storage?.persist?.().catch(() => {});   // pide a Safari que no borre los datos
+  if (!guardarRegistros([...registros.filter(r => r.fecha !== dia && r.fecha !== editando), { fecha: dia, kg: valor }])) return;
   reiniciar();
   document.activeElement.blur();                      // cierra el teclado
-  if (sustituye) avisar("Ya había un peso ese día. Se ha sustituido.", () => escribir(previos));
+  if (sustituye) avisar("Ya había un peso ese día. Se ha sustituido.", () => guardarRegistros(previos));
   else avisar(corregido ? "Registro corregido" : "Peso guardado");
 }
 function editar(r) {
@@ -76,13 +71,13 @@ function editar(r) {
   fecha.value = r.fecha;
   $("#guardar").textContent = "Guardar cambios";
   $("#cancelar").hidden = false;
-  $("#panel-peso").scrollTo({ top: $("#form-peso").offsetTop - 90, behavior: suave() });
+  $("#form-peso").scrollIntoView({ block: "center", behavior: suave() });
   kg.focus({ preventScroll: true });
 }
 function eliminar(r) {
   const previos = [...registros];
   if (editando === r.fecha) reiniciar();
-  if (escribir(registros.filter(x => x !== r))) avisar("Registro eliminado", () => escribir(previos));
+  if (guardarRegistros(registros.filter(x => x !== r))) avisar("Registro eliminado", () => guardarRegistros(previos));
 }
 
 /* ---------- Pantalla ---------- */
@@ -97,7 +92,32 @@ function pintar() {
     <li><span class="h-kg">${numero.format(r.kg)} kg</span><span class="h-fecha">${fechaLarga(r.fecha)}</span>
       <button type="button" data-accion="editar" data-fecha="${r.fecha}" aria-label="Editar el registro del ${fechaLarga(r.fecha)}">Editar</button>
       <button type="button" data-accion="eliminar" data-fecha="${r.fecha}" aria-label="Eliminar el registro del ${fechaLarga(r.fecha)}">Eliminar</button></li>`).join("");
+  pintarMeta();
   pintarGrafica();
+}
+
+/* Objetivo opcional: una referencia en la gráfica, sin plazos ni valoraciones. */
+function pintarMeta() {
+  const o = ajustes().objetivoKg, u = registros.at(-1);
+  $("#meta-texto").textContent = !o ? "Puedes fijar un peso de referencia. Es opcional y no influye en tu equilibrio."
+    : !u ? `Tu referencia son ${numero.format(o)} kg.`
+    : Math.abs(u.kg - o) < .05 ? `Estás en tu referencia de ${numero.format(o)} kg.`
+    : `Tu referencia son ${numero.format(o)} kg. Te separan ${numero.format(Math.abs(u.kg - o))} kg.`;
+  $("#meta-abrir").textContent = o ? "Cambiar" : "Fijar objetivo";
+  $("#meta-quitar").hidden = !o;
+}
+function abrirMeta(abrir) {
+  $("#form-meta").hidden = !abrir;
+  $("#meta-abrir").setAttribute("aria-expanded", abrir);
+  $("#error-meta").textContent = "";
+  const o = ajustes().objetivoKg;
+  meta.value = o ? String(o).replace(".", ",") : "";
+  if (abrir) meta.focus();
+}
+function guardarMeta(valor) {
+  if (!cambiarAjustes({ objetivoKg: valor })) return avisar(NO_GUARDADO);
+  abrirMeta(false);
+  pintar();
 }
 
 function escala(valores) {
@@ -111,8 +131,8 @@ function escala(valores) {
 function pintarGrafica() {
   if (!registros.length) { grafica.innerHTML = ""; return; }
   if (registros.length < 2) { grafica.innerHTML = `<p class="vacio">La gráfica aparecerá con el segundo registro.</p>`; return; }
-  const W = Math.max(260, grafica.clientWidth), H = 190, izq = 40, der = 10, sup = 14, inf = 26;
-  const marcas = escala(registros.map(r => r.kg)), tope = marcas.at(-1), base = marcas[0];
+  const W = Math.max(240, grafica.clientWidth || 340), H = 190, izq = 40, der = 10, sup = 14, inf = 26;
+  const o = ajustes().objetivoKg, marcas = escala([...registros.map(r => r.kg), ...(o ? [o] : [])]), tope = marcas.at(-1), base = marcas[0];
   const ts = registros.map(r => +aFecha(r.fecha)), primero = registros[0], ultimo = registros.at(-1);
   const X = t => izq + (t - ts[0]) / (ts.at(-1) - ts[0]) * (W - izq - der);
   const Y = k => sup + (tope - k) / (tope - base) * (H - sup - inf);
@@ -122,7 +142,7 @@ function pintarGrafica() {
   grafica.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Evolución del peso en kg, del ${fechaLarga(primero.fecha)} al ${fechaLarga(ultimo.fecha)}. Los valores están en el historial.">
     ${marcas.map(k => `<line class="g-linea" x1="${izq}" x2="${W - der}" y1="${Y(k)}" y2="${Y(k)}"/><text x="${izq - 8}" y="${Y(k) + 4}" text-anchor="end">${k.toLocaleString("es-ES")}</text>`).join("")}
     <text x="${izq}" y="${H - 6}">${fechaCorta(primero.fecha)}</text><text x="${W - der}" y="${H - 6}" text-anchor="end">${fechaCorta(ultimo.fecha)}</text>
-    <polygon class="g-agua" points="${izq},${H - inf} ${trazo} ${fin[0]},${H - inf}"/><polyline class="g-serie" points="${trazo}"/>
+    <polygon class="g-agua" points="${izq},${H - inf} ${trazo} ${fin[0]},${H - inf}"/>${o ? `<line class="g-meta" x1="${izq}" x2="${W - der}" y1="${Y(o)}" y2="${Y(o)}"/>` : ""}<polyline class="g-serie" points="${trazo}"/>
     <line class="g-cursor" y1="${sup}" y2="${H - inf}" visibility="hidden"/><circle class="g-punto" r="4.5" cx="${fin[0]}" cy="${fin[1]}"/></svg><div class="g-info" hidden></div>`;
 
   const svg = $("svg", grafica), cursor = $(".g-cursor", svg), punto = $(".g-punto", svg), info = $(".g-info", grafica);
@@ -143,20 +163,29 @@ function pintarGrafica() {
   svg.addEventListener("pointercancel", salir);
 }
 
+/** La gráfica mide el ancho disponible: hay que repintarla al hacerse visible. */
+export const mostrarPeso = () => pintarGrafica();
 export const pesoSinGuardar = () => kg.value !== "";
 
 export function prepararPeso() {
-  registros = leer();
+  const cargar = () => { registros = leer(CLAVE, () => []); };
+  cargar();
   $("#form-peso").addEventListener("submit", guardar);
   $("#cancelar").addEventListener("click", reiniciar);
   $("#historial").addEventListener("click", ev => {
     const b = ev.target.closest("button"), r = b && registros.find(x => x.fecha === b.dataset.fecha);
     if (r) (b.dataset.accion === "editar" ? editar : eliminar)(r);
   });
-  window.addEventListener("storage", ev => { if (ev.key === CLAVE) { registros = leer(); pintar(); } });
+  $("#meta-abrir").addEventListener("click", () => abrirMeta($("#form-meta").hidden));
+  $("#meta-quitar").addEventListener("click", () => guardarMeta(null));
+  $("#form-meta").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const v = aKg(meta.value);
+    if (v === null) { $("#error-meta").textContent = `Escribe un peso entre ${MIN} y ${MAX} kg.`; return meta.focus(); }
+    guardarMeta(v);
+  });
+  window.addEventListener("storage", ev => { if (ev.key === CLAVE) { cargar(); pintar(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !pesoSinGuardar()) fecha.value = hoy(); });
-  let ancho = innerWidth;
-  window.addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; pintarGrafica(); } });
   reiniciar();
   pintar();
 }

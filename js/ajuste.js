@@ -1,8 +1,9 @@
-/* Pantalla "Ajustar": qué ha pasado con un día y cómo queda la semana. */
-import { $, $$, icono, avisar } from "./util.js";
-import { RUTINAS, EJERCICIOS } from "./datos.js";
-import { DESCANSO, esFuerza, proponer, repartir, intercambiables, intercambiar, revisar } from "./motor.js";
-import { semanaActual, perdidos, hoy, claveSemana, NOMBRES, SLUGS, guardarSemana } from "./semana.js";
+/* Pantalla "Ajustar": recoloca una sesión o intercambia dos días. */
+import { $, $$, icono, avisar, suave, NO_GUARDADO } from "./util.js";
+import { RUTINAS } from "./datos.js";
+import { hechasSemana } from "./habitos.js";
+import { DESCANSO, esFuerza, proponer, intercambiables, intercambiar, revisar } from "./motor.js";
+import { semanaActual, perdidos, hoy, claveSemana, NOMBRES, guardarSemana } from "./semana.js";
 
 const dia = d => "el " + NOMBRES[d].toLowerCase();
 const alDia = d => "al " + NOMBRES[d].toLowerCase();
@@ -11,6 +12,7 @@ const lista = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + "
 const conArticulo = id => esFuerza(id) ? RUTINAS[id].nombre : id === DESCANSO ? "el descanso" : "la " + RUTINAS[id].nombre.toLowerCase();
 const una = id => esFuerza(id) ? RUTINAS[id].nombre : "una sesión de " + RUTINAS[id].nombre.toLowerCase();
 
+const hechos = () => Object.keys(hechasSemana()).map(Number);
 let vista = null;   // { d, hoy, semana, raiz, salir }
 
 /* ---------- Piezas ---------- */
@@ -43,13 +45,13 @@ function tituloOpcion(o) {
 
 export function contenidoAjuste(d) {
   const { plan } = semanaActual(), h = hoy(), r = RUTINAS[plan[d]], opciones = [];
-  const perdido = perdidos().includes(d);
-  if (plan[d] !== DESCANSO) {
+  const perdido = perdidos().includes(d), hecho = hechos().includes(d);
+  if (plan[d] !== DESCANSO && !hecho) {
     opciones.push(["falta", d < h ? "No la hice" : d === h ? "Hoy no puedo hacerla" : "Ese día no voy a poder", "Recoloca lo que queda de semana"]);
-    if (esFuerza(plan[d]) && d <= h) opciones.push(["medias", "La dejé a medias", "Decide qué recuperar y qué dejar pasar"]);
   }
-  if (intercambiables(plan, d, h, perdidos()).length) opciones.push(["cambio", "Cambiarla por otro día", "Intercambia dos días a tu gusto"]);
-  const vacio = perdido ? "Este día ya está ajustado. Para empezar de nuevo, usa «Volver a la original» en Semana."
+  if (intercambiables(plan, d, h, perdidos(), hechos()).length) opciones.push(["cambio", "Cambiarla por otro día", "Intercambia dos días a tu gusto"]);
+  const vacio = perdido ? "Este día ya está ajustado. Para empezar de nuevo, usa «Volver a la original» en Tierra."
+    : hecho ? "Ya has hecho esta sesión, así que no hay nada que ajustar."
     : "Este día ya ha pasado y no hay nada que ajustar.";
   return `<div class="ficha-cuerpo ajuste t-${r.tipo}">
     <h2 id="ficha-titulo" class="ajuste-titulo" tabindex="-1" autofocus>Ajustar ${dia(d)}</h2>
@@ -70,7 +72,7 @@ const boton = (accion, texto, clase = "") => `<button type="button" class="boton
 /* No hecha */
 function verPropuestas(elegida = 0) {
   const { plan } = semanaActual(), { d, hoy: h } = vista;
-  vista.propuestas = proponer(plan, d, h, perdidos());
+  vista.propuestas = proponer(plan, d, h, perdidos(), hechos());
   vista.elegida = elegida;
   const o = vista.propuestas[elegida];
   const varias = vista.propuestas.length > 1;
@@ -83,30 +85,6 @@ function verPropuestas(elegida = 0) {
 }
 const consuelo = id => esFuerza(id) ? "Una sesión suelta apenas se nota. No hace falta compensarla." : "No pasa nada: no hace falta recuperarla ni alargar otro día.";
 
-/* A medias */
-function verEjercicios() {
-  const id = semanaActual().plan[vista.d];
-  mostrar(`<fieldset class="faltan"><legend>Marca lo que te faltó</legend>${RUTINAS[id].ejercicios.map(e => `
-    <label><input type="checkbox" value="${e.id}"><span class="casilla"></span><span>${EJERCICIOS[e.id].nombre}</span></label>`).join("")}</fieldset>
-    <div id="reparto" aria-live="polite"></div>`);
-}
-function verReparto() {
-  const { plan, extras } = semanaActual(), { d, hoy: h } = vista;
-  const faltan = $$("input:checked", resultado()).map(i => i.value), caja = $("#reparto", vista.raiz);
-  vista.reparto = repartir(plan, d, h, faltan, extras);
-  if (!faltan.length) { caja.innerHTML = ""; return; }
-  const razon = x => ({
-    repite: () => `Déjalo: vuelve a salir ${dia(x.dia)}.`,
-    cubierto: () => `Déjalo: ${dia(x.dia)} ya trabajas esa zona.`,
-    sumar: () => `Añádelo ${dia(x.dia)}, al final y con 2 series.`,
-    pasar: () => EJERCICIOS[x.id].exigente ? "Déjalo pasar: es demasiado exigente para sumarlo a otra sesión." : "Déjalo pasar esta semana."
-  })[x.que]();
-  const total = RUTINAS[plan[d]].ejercicios.length, sumar = vista.reparto.some(x => x.que === "sumar");
-  caja.innerHTML = `<h3>Qué hacer</h3><ul class="reparto" role="list">${vista.reparto.map(x => `<li class="${x.que === "sumar" ? "suma" : ""}"><b>${EJERCICIOS[x.id].nombre}</b><span>${razon(x)}</span></li>`).join("")}</ul>
-    ${faltan.length > total / 2 ? `<p class="nota">Te faltó más de la mitad. Quizá te convenga más recolocar la sesión entera.</p>${boton("recolocar", "Recolocar la sesión", "secundario")}` : ""}
-    ${sumar ? boton("sumar", "Añadirlo a la semana") : boton("salir", "Entendido, sigo con el plan")}`;
-}
-
 /* Intercambio */
 const AVISOS = {
   fuerza: "Quedan dos sesiones de fuerza en días seguidos. Tendrás menos recuperación y más carga en las rodillas.",
@@ -114,7 +92,7 @@ const AVISOS = {
   descanso: "Te quedas sin ningún día de descanso."
 };
 function verCambio(con = null) {
-  const { plan } = semanaActual(), { d, hoy: h } = vista, posibles = intercambiables(plan, d, h, perdidos());
+  const { plan } = semanaActual(), { d, hoy: h } = vista, posibles = intercambiables(plan, d, h, perdidos(), hechos());
   vista.con = con;
   const nuevo = con === null ? null : intercambiar(plan, d, con);
   const antes = revisar(plan, perdidos(), h), avisos = nuevo ? revisar(nuevo, perdidos(), h).filter(a => !antes.includes(a) || a === "fuerza") : [];
@@ -134,7 +112,7 @@ function aplicar(cambios) {
     return vista.salir();
   }
   const deshacer = guardarSemana(cambios);
-  if (!deshacer) return avisar("No se ha podido guardar. Comprueba que no estás en navegación privada.");
+  if (!deshacer) return avisar(NO_GUARDADO);
   vista.salir();
   avisar("Semana actualizada", deshacer);
 }
@@ -143,25 +121,16 @@ const ACCIONES = {
     const o = vista.propuestas[vista.elegida], s = semanaActual();
     aplicar({ plan: o.plan, perdidas: { ...s.perdidas, [vista.d]: s.plan[vista.d] } });
   },
-  cambiar() { aplicar({ plan: intercambiar(semanaActual().plan, vista.d, vista.con) }); },
-  sumar() {
-    const { plan, extras } = semanaActual(), nuevos = { ...extras };
-    vista.reparto.filter(x => x.que === "sumar").forEach(x => { nuevos[plan[x.dia]] = [...(nuevos[plan[x.dia]] ?? []), x.id]; });
-    aplicar({ plan: [...plan], extras: nuevos });
-  },
-  recolocar() { elegirMotivo("falta"); },
-  salir() { vista.salir(); }
+  cambiar() { aplicar({ plan: intercambiar(semanaActual().plan, vista.d, vista.con) }); }
 };
 
 function elegirMotivo(id) {
   $$("[data-motivo]", vista.raiz).forEach(b => b.setAttribute("aria-pressed", b.dataset.motivo === id));
-  ({ falta: verPropuestas, medias: verEjercicios, cambio: verCambio })[id]();
-  const scroll = vista.raiz, caja = resultado();
-  const calma = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  scroll.scrollTo({ top: caja.offsetTop - 12, behavior: calma ? "auto" : "smooth" });
+  ({ falta: () => verPropuestas(), cambio: () => verCambio() })[id]();
+  vista.raiz.scrollTo({ top: resultado().offsetTop - 12, behavior: suave() });
 }
 
-/** Activa la pantalla ya pintada dentro de `raiz`. `salir` vuelve a Semana. */
+/** Activa la pantalla ya pintada dentro de `raiz`. `salir` vuelve a Tierra. */
 export function activarAjuste(raiz, d, salir) {
   vista = { d, hoy: hoy(), semana: claveSemana(), raiz, salir };
 }
@@ -177,7 +146,6 @@ export function prepararAjuste(raiz) {
     else if (b.getAttribute("role") === "radio") elegirRadio(b);
     else if (Object.hasOwn(ACCIONES, b.dataset.accion ?? "")) ACCIONES[b.dataset.accion]();
   });
-  raiz.addEventListener("change", ev => { if (ev.target.matches(".faltan input")) verReparto(); });
   raiz.addEventListener("keydown", ev => {
     const b = ev.target.closest(".ajuste [role=radio]"), paso = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
     if (!b || !paso) return;
@@ -186,4 +154,3 @@ export function prepararAjuste(raiz) {
     elegirRadio(todos[(todos.indexOf(b) + paso + todos.length) % todos.length]);
   });
 }
-export const rutaAjuste = d => `#semana/${SLUGS[d]}/ajustar`;

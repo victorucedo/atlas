@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATLAS</title>
-<meta name="description" content="Planificación semanal de entrenamiento.">
+<meta name="description" content="El equilibrio como camino: cuerpo, cuidado y mente.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8f8f4">
@@ -21,90 +21,154 @@
 <link rel="preload" href="fuentes/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css">
 <link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/fechas.js">
 <link rel="modulepreload" href="js/datos.js">
-<link rel="modulepreload" href="js/figuras.js">
-<link rel="modulepreload" href="js/vistas.js">
-<link rel="modulepreload" href="js/ficha.js">
-<link rel="modulepreload" href="js/navegacion.js">
+<link rel="modulepreload" href="js/almacen.js">
 <link rel="modulepreload" href="js/motor.js">
+<link rel="modulepreload" href="js/equilibrio.js">
+<link rel="modulepreload" href="js/habitos.js">
 <link rel="modulepreload" href="js/semana.js">
+<link rel="modulepreload" href="js/ajustes.js">
+<link rel="modulepreload" href="js/ficha.js">
+<link rel="modulepreload" href="js/figuras.js">
 <link rel="modulepreload" href="js/ajuste.js">
+<link rel="modulepreload" href="js/tierra.js">
 <link rel="modulepreload" href="js/peso.js">
+<link rel="modulepreload" href="js/agua.js">
+<link rel="modulepreload" href="js/fuego.js">
+<link rel="modulepreload" href="js/habito.js">
+<link rel="modulepreload" href="js/diario.js">
+<link rel="modulepreload" href="js/sesion.js">
+<link rel="modulepreload" href="js/ambiente.js">
+<link rel="modulepreload" href="js/inicio-vivo.js">
+<link rel="modulepreload" href="js/navegacion.js">
 <script type="module" src="js/inicio.js"></script>
 </head>
 <body>
 <svg class="simbolos" width="0" height="0" aria-hidden="true">
-  <symbol id="i-semana" viewBox="0 0 24 24"><circle cx="16" cy="7" r="3"/><path d="M2 17 8.5 8l4 5.5L15 11l7 6M4 20.5h9M16 20.5h4"/></symbol>
-  <symbol id="i-rutinas" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h8"/><path d="m3 6 1.3 1.3L6.7 5M3 12l1.3 1.3L6.7 11M3 18l1.3 1.3L6.7 17"/></symbol>
-  <symbol id="i-peso" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="M7.5 10.5a6 6 0 0 1 9 0M12 13.5l2-3.5"/></symbol>
   <symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M8 12h8M7 6.5v11M17 6.5v11M4 9v6M20 9v6"/></symbol>
   <symbol id="i-natacion" viewBox="0 0 24 24"><circle cx="17.5" cy="8" r="2"/><path d="m4 13.5 6.5-4L8 6.5l4.5-1.5 4 7.5M2.5 16.5c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.7 0 3.2-1.3 4.8 0 3.2 1.3 4.7 0M2.5 20.2c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.7 0 3.2-1.3 4.8 0 3.2 1.3 4.7 0"/></symbol>
   <symbol id="i-bicicleta" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.8"/><circle cx="18.5" cy="16" r="3.8"/><path d="M5.5 16 9 8.5h6.5L18.5 16M9 8.5l3.5 7.5 3.2-6.5M5.5 16h7M7.5 6.5H10M15.5 8.5 14.8 6H17"/></symbol>
   <symbol id="i-descanso" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></symbol>
-  <symbol id="i-movilidad" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 8.5V14M4 7.5c3 1.8 5 2 8 2s5-.2 8-2M12 14c-1 2.5-3.5 3-6 3.5h12c-2.5-.5-5-1-6-3.5M5 20.5h14"/></symbol>
-  <symbol id="i-progresion" viewBox="0 0 24 24"><path d="M3 20.5h18M5 16.5l5-5 3.5 3L20 7M15.5 6.5H20V11"/></symbol>
   <symbol id="i-ajustar" viewBox="0 0 24 24"><path d="M4 8.5h14M14.5 5 18 8.5 14.5 12M20 15.5H6M9.5 12 6 15.5 9.5 19"/></symbol>
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
   <symbol id="i-ver" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-tierra" viewBox="0 0 24 24"><path d="M2.5 18.5 9 7l4 6.5 2.5-3.5 6 8.5ZM6.8 11l2.2 1.5 2-1.3"/></symbol>
+  <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.2 5.8 7.2 5.8 10.3a5.8 5.8 0 0 1-11.6 0C6.2 10.7 8.5 7.7 12 3.5ZM9.3 14.5a2.9 2.9 0 0 0 2.5 2.5"/></symbol>
+  <symbol id="i-fuego" viewBox="0 0 24 24"><path d="M12.3 3c.6 3.4 5.2 5.6 5.2 10.7A5.6 5.6 0 0 1 12 19.5a5.6 5.6 0 0 1-5.5-5.7c0-2.4 1.2-3.9 2.3-5.2.3 1.5 1 2.3 1.9 2.7C10.5 8.5 11 5.3 12.3 3Z"/></symbol>
+  <symbol id="i-equilibrio" viewBox="0 0 24 24"><path d="M12 21v-7.5M12 17l-3.5-2.7M12 15l3-2.3M8 14.5a4 4 0 0 1-1.5-7.6 5.6 5.6 0 0 1 11-.1 4 4 0 0 1-1.5 7.7M6.5 21h11"/></symbol>
+  <symbol id="i-hoja" viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3L18.5 7.5"/></symbol>
+  <symbol id="i-visto" viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3L18.5 7.5"/></symbol>
+  <symbol id="i-mas-opciones" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/></symbol>
+  <symbol id="i-tormenta" viewBox="0 0 24 24"><path d="M7 14.5a3.8 3.8 0 0 1 .3-7.5 5 5 0 0 1 9.5 1.2 3.2 3.2 0 0 1 .2 6.3ZM12.5 13l-2.5 4h3.5l-2 3.5"/></symbol>
+  <symbol id="i-lluvia" viewBox="0 0 24 24"><path d="M7 14.5a3.8 3.8 0 0 1 .3-7.5 5 5 0 0 1 9.5 1.2 3.2 3.2 0 0 1 .2 6.3ZM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></symbol>
+  <symbol id="i-niebla" viewBox="0 0 24 24"><path d="M4 8.5c3-2 5 1.5 8 0s5-1.5 8 0M4 13c3-2 5 1.5 8 0s5-1.5 8 0M6 17.5c2.5-1.5 4 1 6 0s4-1 6 0"/></symbol>
+  <symbol id="i-claros" viewBox="0 0 24 24"><path d="M8.5 18.5a3.3 3.3 0 0 1 .3-6.5 4.3 4.3 0 0 1 8.2 1 2.8 2.8 0 0 1 .2 5.5ZM5.5 11a4 4 0 0 1 6.5-3.5M7.5 3v1.5M2.5 9.5H4M3.5 5l1.2 1.2M12.5 4.5l-1 1.2"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-datos" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15.5V19h14v-3.5"/></symbol>
 </svg>
 
-<div class="app">
-  <main class="pager" id="pager">
-    <section class="panel" id="panel-semana" aria-labelledby="h-semana">
+<div class="app en-inicio" id="app">
+  <main>
+  <section class="inicio" id="inicio" aria-labelledby="h-equilibrio">
+    <div class="marco">
+      <div class="vivo" id="vivo" aria-hidden="true"><img src="img/vivo-fondo.webp" alt="" width="1120" height="960" fetchpriority="high"><img data-capa="halo" src="img/vivo-halo.webp" alt="" width="1120" height="960"><img data-capa="sol" src="img/vivo-sol.webp" alt="" width="1120" height="960"><img data-capa="agua1" src="img/vivo-agua1.webp" alt="" width="1120" height="960"><img data-capa="agua2" src="img/vivo-agua2.webp" alt="" width="1120" height="960"><img class="tronco" src="img/arbol-tronco.webp" alt="" width="1120" height="960"><img data-capa="copa1" class="copa" src="img/arbol-copa1.webp" alt="" width="1120" height="960"><img data-capa="copa2" class="copa" src="img/arbol-copa2.webp" alt="" width="1120" height="960"><img data-capa="copa3" class="copa" src="img/arbol-copa3.webp" alt="" width="1120" height="960"><canvas data-ambiente="equilibrio"></canvas><div class="bruma" data-capa="bruma"></div></div>
+      <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
+      <a class="zona z-fuego" href="#fuego" tabindex="-1" aria-hidden="true"></a><a class="zona z-tierra" href="#tierra" tabindex="-1" aria-hidden="true"></a><a class="zona z-agua" href="#agua" tabindex="-1" aria-hidden="true"></a>
+    </div>
+    <div class="casa">
+      <h1 id="h-equilibrio" tabindex="-1">Hola</h1>
+      <p class="frase" id="frase"></p>
+      <ul class="elementos" id="elementos" role="list"></ul>
+      <a class="porque-enlace" href="#equilibrio/porque">Por qué está así</a>
+      <div class="bienvenida" id="bienvenida" hidden><p><b>Este árbol eres tú.</b> Tierra le da copa, Agua lo rodea y Fuego lo ilumina. Crece con lo que haces cada día y nunca se pierde del todo.</p><button type="button" id="entendido">Entendido</button></div>
+      <h2>Para hoy</h2>
+      <ul class="hoy-lista" id="hoy-lista" role="list"></ul><p class="sub" id="hoy-mas"></p>
+      <h2>Últimos días</h2>
+      <ul class="progresos" id="progresos" role="list"></ul>
+      <a class="enlace-datos" href="#equilibrio/datos"><svg class="ico" aria-hidden="true"><use href="#i-datos"/></svg>Tus datos y copia de seguridad</a>
+      <noscript><p class="vacio">ATLAS necesita JavaScript.</p></noscript>
+    </div>
+  </section>
+  <div class="pager" id="pager">
+    <section class="panel" id="panel-tierra" data-e="tierra" aria-labelledby="h-tierra">
       <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760" fetchpriority="high"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
-        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
-        <h1 id="h-semana" tabindex="-1">Planificación semanal</h1>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="tierra"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
+        <div class="titulo"><h1 id="h-tierra" tabindex="-1">Tierra</h1><p>El cuerpo y la estructura</p></div>
       </header>
       <div class="cuerpo">
-        <div class="ajustada" id="ajustada" hidden><p>Semana ajustada</p><button type="button" id="restaurar">Volver a la original</button></div>
-        <ol class="semana" id="semana-lista" role="list"></ol>
-        <noscript><p class="vacio">ATLAS necesita JavaScript para mostrar la semana.</p></noscript>
+        <div class="pestanas" role="tablist" aria-label="Partes de Tierra"><button type="button" role="tab" data-pestana="semana" aria-controls="tierra-semana" id="tab-tierra-semana" aria-selected="true" tabindex="0">Semana</button><button type="button" role="tab" data-pestana="evolucion" aria-controls="tierra-evolucion" id="tab-tierra-evolucion" aria-selected="false" tabindex="-1">Evolución</button></div>
+        <div id="tierra-semana" role="tabpanel" aria-labelledby="tab-tierra-semana">
+          <div class="ajustada" id="ajustada" hidden><p>Semana ajustada</p><button type="button" id="restaurar">Volver a la original</button></div>
+          <ol class="semana" id="semana-lista" role="list"></ol>
+          <section id="extras-tierra" aria-labelledby="t-extras"><h2 id="t-extras">Si te apetece</h2><p class="sub">Suman un poco y nunca restan.</p><ul class="extras" id="extras-lista" role="list"></ul></section>
+        </div>
+        <div id="tierra-evolucion" class="peso" role="tabpanel" aria-labelledby="tab-tierra-evolucion" hidden>
+          <div class="peso-ultimo" id="ultimo"></div>
+          <form id="form-peso" class="peso-form" novalidate autocomplete="off">
+            <div class="campo"><label for="kg">Peso (kg)</label><input id="kg" type="text" inputmode="decimal" enterkeyhint="done" maxlength="6" aria-describedby="error-peso"></div>
+            <div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date" aria-describedby="error-peso"></div>
+            <button class="boton" type="submit" id="guardar">Guardar peso</button>
+            <button class="boton-texto" type="button" id="cancelar" hidden>Cancelar</button>
+            <p class="error" id="error-peso" role="alert"></p>
+          </form>
+          <section id="seccion-grafica" aria-labelledby="t-grafica"><h2 id="t-grafica">Gráfica</h2><div id="grafica"></div></section>
+          <section class="meta-peso" aria-labelledby="t-meta"><h2 id="t-meta">Objetivo</h2><p id="meta-texto"></p>
+            <div class="meta-botones"><button type="button" id="meta-abrir" aria-expanded="false" aria-controls="form-meta">Fijar objetivo</button><button type="button" id="meta-quitar" hidden>Quitar</button></div>
+            <form id="form-meta" novalidate autocomplete="off" hidden><div class="campo"><label for="meta">Peso de referencia (kg)</label><input id="meta" type="text" inputmode="decimal" enterkeyhint="done" maxlength="6" aria-describedby="error-meta"></div><button class="boton" type="submit">Guardar</button><p class="error" id="error-meta" role="alert"></p></form></section>
+          <section id="seccion-historial" aria-labelledby="t-historial"><h2 id="t-historial">Historial</h2><ul id="historial" role="list"></ul></section>
+        </div>
       </div>
     </section>
-
-    <section class="panel" id="panel-rutinas" aria-labelledby="h-rutinas">
+    <section class="panel" id="panel-agua" data-e="agua" aria-labelledby="h-agua">
       <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
-        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
-        <h1 id="h-rutinas">Rutinas</h1>
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="agua"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
+        <div class="titulo"><h1 id="h-agua" tabindex="-1">Agua</h1><p>El cuidado y la purificación</p></div>
       </header>
-      <div class="cuerpo" id="rutinas-lista"></div>
-    </section>
-
-    <section class="panel" id="panel-peso" aria-labelledby="h-peso">
-      <header class="cabecera">
-        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/panorama.webp" alt="" width="3000" height="760"><img class="frente" src="img/primer-plano.webp" alt="" width="2400" height="608"></div>
-        <img class="marca" src="img/marca.webp" alt="ATLAS" width="1320" height="248">
-        <h1 id="h-peso">Mi evolución</h1>
-      </header>
-      <div class="cuerpo peso">
-        <div class="peso-ultimo" id="ultimo"></div>
-        <form id="form-peso" class="peso-form" novalidate autocomplete="off">
-          <div class="campo"><label for="kg">Peso (kg)</label>
-            <input id="kg" type="text" inputmode="decimal" enterkeyhint="done" maxlength="6" aria-describedby="error-peso"></div>
-          <div class="campo"><label for="fecha">Fecha</label>
-            <input id="fecha" type="date" aria-describedby="error-peso"></div>
-          <button class="boton" type="submit" id="guardar">Guardar peso</button>
-          <button class="boton-texto" type="button" id="cancelar" hidden>Cancelar</button>
-          <p class="error" id="error-peso" role="alert"></p>
-        </form>
-        <section id="seccion-grafica" aria-labelledby="t-grafica"><h2 id="t-grafica">Gráfica</h2><div id="grafica"></div></section>
-        <section id="seccion-historial" aria-labelledby="t-historial"><h2 id="t-historial">Historial</h2><ul id="historial" role="list"></ul></section>
+      <div class="cuerpo">
+        <div class="cambia-dia" id="dia-agua" role="radiogroup" aria-label="Día que estás anotando"><button type="button" role="radio" data-ayer="no" aria-checked="true">Hoy</button><button type="button" role="radio" data-ayer="si" aria-checked="false" tabindex="-1">Ayer</button></div>
+        <div id="agua-lista"></div>
+        <a class="boton secundario anadir" href="#agua/habito/nuevo">Añadir hábito</a>
+        <section class="caudal" aria-labelledby="t-caudal"><h2 id="t-caudal">Tu caudal</h2><div id="caudal"></div></section>
       </div>
     </section>
+    <section class="panel" id="panel-fuego" data-e="fuego" aria-labelledby="h-fuego">
+      <header class="cabecera">
+        <div class="paisaje" aria-hidden="true"><img class="fondo" src="img/mundo.webp" alt="" width="4200" height="1000"><canvas data-ambiente="fuego"></canvas><img class="frente" src="img/mundo-frente.webp" alt="" width="2800" height="667"></div>
+        <img class="marca" src="img/marca.webp" alt="" width="1320" height="248">
+        <div class="titulo"><h1 id="h-fuego" tabindex="-1">Fuego</h1><p>La mente y el espíritu</p></div>
+      </header>
+      <div class="cuerpo">
+        <div class="pestanas" role="tablist" aria-label="Partes de Fuego"><button type="button" role="tab" data-pestana="hoy" aria-controls="fuego-hoy" id="tab-fuego-hoy" aria-selected="true" tabindex="0">Hoy</button><button type="button" role="tab" data-pestana="diario" aria-controls="fuego-diario" id="tab-fuego-diario" aria-selected="false" tabindex="-1">Diario</button></div>
+        <div id="fuego-hoy" role="tabpanel" aria-labelledby="tab-fuego-hoy">
+          <section class="bloque" aria-labelledby="t-animo"><h2 id="t-animo">¿Cómo está tu cielo?</h2><div class="animo" id="animo"></div><p class="nota-animo" id="animo-nota" role="status"></p></section>
+          <section class="bloque" aria-labelledby="t-brasas"><h2 id="t-brasas">Tus brasas</h2><p class="sub">Toca una brasa cuando la hayas cuidado.</p><ul class="brasas" id="fuego-lista" role="list"></ul><a class="boton secundario anadir" href="#fuego/habito/nuevo">Añadir práctica</a></section>
+          <section class="noche" aria-labelledby="t-noche"><h2 id="t-noche">Tu constelación</h2><div id="cielo"></div><p id="cielo-texto"></p></section>
+          <section class="bloque" aria-labelledby="t-int"><h2 id="t-int">Intenciones</h2><ul class="intenciones" id="intenciones" role="list"></ul>
+            <form id="form-intencion" class="una-linea" novalidate autocomplete="off"><div class="campo"><label for="intencion">Nueva intención</label><input id="intencion" type="text" maxlength="80" enterkeyhint="done"></div><button class="boton" type="submit">Añadir</button></form></section>
+        </div>
+        <div id="fuego-diario" class="bloque" role="tabpanel" aria-labelledby="tab-fuego-diario" hidden>
+          <form id="form-diario" novalidate><label for="diario-texto" id="diario-pregunta"></label><textarea id="diario-texto" rows="7" maxlength="5000" aria-describedby="error-diario"></textarea><p class="error" id="error-diario" role="alert"></p><button class="boton ancho" type="submit">Guardar</button></form>
+          <h2>Entradas</h2><ul class="entradas" id="diario-entradas" role="list"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
   </main>
 
-  <nav class="nav" aria-label="Apartados">
+  <nav aria-label="Inicio"><a class="sello" id="sello" href="#equilibrio" hidden><svg class="ico" aria-hidden="true"><use href="#i-equilibrio"/></svg><span>Equilibrio</span></a></nav>
+  <nav class="nav" aria-label="Elementos">
     <span class="nav-mancha" id="mancha" aria-hidden="true"><i></i></span>
-    <a href="#semana"><svg aria-hidden="true"><use href="#i-semana"/></svg><span>Semana</span></a>
-    <a href="#rutinas"><svg aria-hidden="true"><use href="#i-rutinas"/></svg><span>Rutinas</span></a>
-    <a href="#peso"><svg aria-hidden="true"><use href="#i-peso"/></svg><span>Peso</span></a>
+    <a href="#tierra" class="e-tierra"><svg aria-hidden="true"><use href="#i-tierra"/></svg><span>Tierra</span></a>
+    <a href="#agua" class="e-agua"><svg aria-hidden="true"><use href="#i-agua"/></svg><span>Agua</span></a>
+    <a href="#fuego" class="e-fuego"><svg aria-hidden="true"><use href="#i-fuego"/></svg><span>Fuego</span></a>
   </nav>
 </div>
 
 <dialog id="ficha" aria-labelledby="ficha-titulo"><div class="hoja" id="hoja">
-  <div class="hoja-barra" id="hoja-barra"><button id="volver" type="button"><svg aria-hidden="true"><use href="#i-atras"/></svg><span>Volver a Semana</span></button><a id="ajustar" href="#semana/lunes/ajustar" hidden><svg aria-hidden="true"><use href="#i-ajustar"/></svg><span>Ajustar</span></a></div>
+  <div class="hoja-barra" id="hoja-barra"><button id="volver" type="button"><svg aria-hidden="true"><use href="#i-atras"/></svg><span>Volver</span></button><a id="ajustar" href="#tierra/lunes/ajustar" hidden><svg aria-hidden="true"><use href="#i-ajustar"/></svg><span>Ajustar</span></a></div>
   <div class="hoja-scroll" id="ficha-cuerpo"></div>
 </div></dialog>
 

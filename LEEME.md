@@ -1,6 +1,6 @@
-# ATLAS
+# ATLAS. El equilibrio como camino
 
-Web personal con la planificación semanal de entrenamiento. HTML, CSS y JavaScript sin dependencias ni compilación.
+Espacio personal con tres elementos: **Tierra** (entrenamiento y peso), **Agua** (hábitos de cuidado) y **Fuego** (mente y diario). Los tres dan vida a un árbol que cambia con la constancia. HTML, CSS y JavaScript sin dependencias, sin servidor y sin conexión.
 
 ## Publicar en GitHub Pages (gratis)
 
@@ -19,33 +19,45 @@ Abre el enlace en Safari y pulsa **Compartir > Añadir a pantalla de inicio**. �
 
 ## Actualizar
 
-En el repositorio, **Add file > Upload files**, arrastra todo el contenido de esta carpeta y pulsa **Commit changes**. GitHub tarda un par de minutos en publicarlo. Al abrir ATLAS con conexión, la versión nueva se descarga entera y la página se recarga sola. Los pesos guardados no se tocan.
+En el repositorio, **Add file > Upload files**, arrastra todo el contenido de esta carpeta y pulsa **Commit changes**. En un par de minutos se publica. Al abrir ATLAS con conexión, la versión nueva se descarga entera y la página se recarga sola. Los datos guardados no se tocan.
 
-## Cambiar la semana, los ejercicios o las series
+- `js/datos.js` (rutinas, semana normal, días de piscina) se puede editar solo: se ve al volver a abrir.
+- **Si cambias cualquier otro archivo, sube en uno el número `VERSION` de `sw.js`.**
+- El repositorio es público: no escribas en él datos médicos.
 
-Para un cambio de unos días no hace falta tocar nada: abre el día en ATLAS y pulsa **Ajustar**. Se guarda en el móvil y el lunes vuelve la semana normal.
+## Tus datos
 
-Para un cambio permanente, edita `js/datos.js` (icono del lápiz en GitHub). Se ve al volver a abrir ATLAS. Es un archivo público: no escribas en él datos médicos.
+Se guardan solo en el dispositivo. En **Equilibrio > Tus datos** puedes guardar una copia y unirla en otro dispositivo. La copia incluye el diario y no va cifrada.
 
-**Si cambias cualquier otro archivo, sube en uno el número `VERSION` de `sw.js`.** Sin eso, los dispositivos seguirán usando la copia guardada.
+| Clave local | Contenido |
+|---|---|
+| `atlas.peso`, `atlas.semana` | Peso y ajustes de la semana (mismo formato desde la versión 1 y la 4) |
+| `atlas.habitos` | Hábitos y prácticas |
+| `atlas.registro` | Lo hecho cada día, ánimo y semanas ajustadas |
+| `atlas.fuego` | Diario, intenciones y borrador |
+| `atlas.ajustes` | Objetivo de peso y bienvenida |
+
+## El equilibrio
+
+- **Presencia** de cada elemento: lo hecho entre lo previsto en los últimos 14 días, según la importancia de cada actividad.
+- **Equilibrio**: mitad la media de los tres, mitad el más bajo.
+- El descanso y lo pendiente de hoy no restan. Lo opcional suma hasta 10 puntos. Saltar una sesión con Ajustar cuenta la mitad que olvidarla.
+- Los días anteriores a empezar valen 35. Es una representación simbólica, no una medida de salud.
+
+Los valores están al principio de `js/equilibrio.js`.
 
 ## Archivos
 
 | Archivo | Qué contiene |
 |---|---|
-| `index.html` | Estructura, iconos y política de seguridad |
-| `js/datos.js` | Semana, rutinas, ejercicios, descansos y precauciones |
-| `js/inicio.js` | Arranque y actualización |
-| `js/vistas.js` | Listas de Semana y Rutinas |
-| `js/motor.js` | Reglas para recolocar la semana |
-| `js/semana.js` | Semana en curso y cambios guardados |
-| `js/ajuste.js` | Pantalla Ajustar |
-| `js/ficha.js` | Panel de cada rutina |
-| `js/navegacion.js` | Deslizamiento, dirección e historial |
-| `js/peso.js` | Registro de peso y gráfica |
-| `js/figuras.js`, `js/util.js` | Ilustraciones y utilidades |
-| `css/atlas.css` | Diseño y transiciones |
-| `sw.js` | Uso sin conexión |
-| `img/`, `iconos/`, `fuentes/` | Pinturas originales, icono y tipografía Jost (licencia OFL) |
-
-Para probarlo en tu ordenador: `python3 -m http.server` dentro de la carpeta y abre `http://localhost:8000`.
+| `js/datos.js` | Rutinas, semana y hábitos iniciales |
+| `js/almacen.js` | Lectura, escritura, validación y copia de seguridad |
+| `js/habitos.js`, `js/equilibrio.js` | Registro diario y fórmula |
+| `js/motor.js`, `js/semana.js`, `js/ajuste.js` | Reorganización de la semana |
+| `js/inicio-vivo.js` | Pantalla Equilibrio |
+| `js/tierra.js`, `js/peso.js` | Tierra |
+| `js/agua.js` | Agua |
+| `js/fuego.js`, `js/diario.js`, `js/sesion.js` | Fuego |
+| `js/habito.js`, `js/ficha.js` | Edición de hábitos y panel |
+| `js/navegacion.js`, `js/ambiente.js` | Navegación y partículas |
+| `css/atlas.css`, `sw.js` | Diseño y uso sin conexión |

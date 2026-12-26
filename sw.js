@@ -2,15 +2,18 @@
    Cada versión se guarda completa y se sustituye de una vez: nunca se mezclan
    archivos de dos versiones. AL CAMBIAR CUALQUIER ARCHIVO, SUBE ESTE NÚMERO.
    La excepción es js/datos.js, que se consulta siempre primero en la red. */
-const VERSION = 4;
+const VERSION = 5;
 const CACHE = "atlas-" + VERSION;
 const ARCHIVOS = [
-  "./", "manifest.webmanifest", "css/atlas.css", "fuentes/jost.woff2",
-  "js/inicio.js", "js/util.js", "js/datos.js", "js/figuras.js", "js/vistas.js", "js/ficha.js", "js/navegacion.js", "js/peso.js",
-  "js/motor.js", "js/semana.js", "js/ajuste.js",
-  "iconos/atlas-180.png", "iconos/atlas-192.png",
-  "img/marca.webp", "img/panorama.webp", "img/primer-plano.webp", "img/borde.webp", "img/visto.svg",
-  "img/arce.webp", "img/olas.webp", "img/bambu.webp", "img/sendero.webp", "img/montana.webp", "img/cascada.webp", "img/lago.webp"
+  "./", "manifest.webmanifest", "css/atlas.css", "fuentes/jost.woff2", "iconos/atlas-180.png", "iconos/atlas-192.png",
+  "js/util.js", "js/fechas.js", "js/datos.js", "js/almacen.js", "js/motor.js", "js/equilibrio.js",
+  "js/habitos.js", "js/semana.js", "js/ajustes.js", "js/ficha.js", "js/figuras.js", "js/ajuste.js",
+  "js/tierra.js", "js/peso.js", "js/agua.js", "js/fuego.js", "js/habito.js", "js/diario.js",
+  "js/sesion.js", "js/ambiente.js", "js/inicio-vivo.js", "js/navegacion.js", "js/inicio.js",
+  "img/marca.webp", "img/borde.webp", "img/mundo.webp", "img/mundo-frente.webp", "img/vivo-fondo.webp", "img/vivo-halo.webp",
+  "img/vivo-sol.webp", "img/vivo-agua1.webp", "img/vivo-agua2.webp", "img/arbol-tronco.webp", "img/arbol-copa1.webp", "img/arbol-copa2.webp",
+  "img/arbol-copa3.webp", "img/arce.webp", "img/olas.webp", "img/bambu.webp", "img/sendero.webp", "img/montana.webp",
+  "img/cascada.webp", "img/lago.webp", "img/luna.webp", "img/lluvia.webp", "img/amanecer.webp", "img/visto.svg"
 ];
 const ESPERA = 2500;   // con mala cobertura no se hace esperar más
 
